@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <title>ExileAssistant</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+  <body>
+    <main id="overlay">
+      <header data-tauri-drag-region>
+        <span id="act">Esperando al juego…</span>
+        <span id="mode" title="Ctrl+Alt+E alterna el modo">modo juego</span>
+      </header>
+      <section>
+        <h1 id="zone">—</h1>
+        <p id="level" class="level"></p>
+        <ul id="objectives"></ul>
+        <ul id="rewards"></ul>
+      </section>
+      <footer>
+        <span class="label">Siguiente</span>
+        <span id="next">—</span>
+      </footer>
+    </main>
+  </body>
+</html>

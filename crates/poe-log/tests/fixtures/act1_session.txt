@@ -1,0 +1,120 @@
+2026/09/05 09:24:34 ***** LOG FILE OPENING *****
+2026/09/05 09:24:38 ***** LOG FILE OPENING *****
+2026/09/05 09:24:38 ***** LOG FILE OPENING *****
+2026/09/05 11:39:26 ***** LOG FILE OPENING *****
+2026/09/05 11:39:33 1826371218 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(unknown)]
+2026/09/05 11:39:44 1826381812 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 11:39:44 1826381937 2caa229f [DEBUG Client 88348] Generating level 1 area "G1_1" with seed 972139916
+2026/09/05 11:39:44 1826382250 7fbd1225 [INFO Client 88348] [SCENE] Set Source [The Riverbank]
+2026/09/05 11:39:51 1826389703 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(unknown)]
+2026/09/05 11:39:54 1826391875 7fbd1225 [INFO Client 88348] [SCENE] Set Source [The Riverbank]
+2026/09/05 11:41:07 1826465281 3ef23348 [INFO Client 88348] : TestChar (Monk) is now level 2
+2026/09/05 11:43:29 1826606875 2caa229f [DEBUG Client 88348] Generating level 15 area "G1_town" with seed 1
+2026/09/05 11:43:29 1826607125 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 11:43:29 1826607140 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Clearfell Encampment]
+2026/09/05 11:45:58 1826756312 2caa229f [DEBUG Client 88348] Generating level 2 area "G1_2" with seed 1650590230
+2026/09/05 11:45:58 1826756562 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 11:45:58 1826756578 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Clearfell]
+2026/09/05 11:47:16 1826833984 2caa229f [DEBUG Client 88348] Generating level 3 area "G1_3" with seed 2231073626
+2026/09/05 11:47:16 1826834093 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 11:47:16 1826834109 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Mud Burrow]
+2026/09/05 11:47:21 1826839046 2caa229f [DEBUG Client 88348] Generating level 2 area "G1_2" with seed 1650590230
+2026/09/05 11:47:21 1826839171 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 11:47:21 1826839171 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Clearfell]
+2026/09/05 11:47:24 1826842156 2caa229f [DEBUG Client 88348] Generating level 3 area "G1_3" with seed 2231073626
+2026/09/05 11:47:24 1826842187 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 11:47:24 1826842203 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Mud Burrow]
+2026/09/05 11:48:45 1826922796 3ef23348 [INFO Client 88348] : TestChar (Monk) is now level 3
+2026/09/05 11:51:02 1827060328 2caa229f [DEBUG Client 88348] Generating level 3 area "G1_3" with seed 2231073626
+2026/09/05 11:51:02 1827060359 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 11:51:02 1827060359 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Mud Burrow]
+2026/09/05 11:52:50 1827168156 2caa229f [DEBUG Client 88348] Generating level 3 area "G1_3" with seed 2231073626
+2026/09/05 11:52:50 1827168187 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 11:52:50 1827168187 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Mud Burrow]
+2026/09/05 11:55:19 1827316796 3ef23348 [INFO Client 88348] : TestChar (Monk) is now level 4
+2026/09/05 11:56:44 1827402312 2caa229f [DEBUG Client 88348] Generating level 3 area "G1_3" with seed 2231073626
+2026/09/05 11:56:44 1827402343 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 11:56:44 1827402343 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Mud Burrow]
+2026/09/05 11:58:33 1827510921 2caa229f [DEBUG Client 88348] Generating level 3 area "G1_3" with seed 2231073626
+2026/09/05 11:58:33 1827510953 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 11:58:33 1827510953 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Mud Burrow]
+2026/09/05 11:59:22 1827560234 2caa229f [DEBUG Client 88348] Generating level 3 area "G1_3" with seed 2231073626
+2026/09/05 11:59:22 1827560265 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 11:59:22 1827560265 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Mud Burrow]
+2026/09/05 12:00:55 1827653000 2caa229f [DEBUG Client 88348] Generating level 3 area "G1_3" with seed 2231073626
+2026/09/05 12:00:55 1827653031 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 12:00:55 1827653031 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Mud Burrow]
+2026/09/05 12:02:35 1827753328 2caa229f [DEBUG Client 88348] Generating level 3 area "G1_3" with seed 2231073626
+2026/09/05 12:02:35 1827753359 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 12:02:35 1827753359 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Mud Burrow]
+2026/09/05 12:05:16 1827914250 2caa229f [DEBUG Client 88348] Generating level 15 area "G1_town" with seed 1
+2026/09/05 12:05:16 1827914531 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 12:05:16 1827914531 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Clearfell Encampment]
+2026/09/05 12:07:42 1828059765 2caa229f [DEBUG Client 88348] Generating level 3 area "G1_3" with seed 2231073626
+2026/09/05 12:07:42 1828059796 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 12:07:42 1828059812 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Mud Burrow]
+2026/09/05 12:09:40 1828178671 2caa229f [DEBUG Client 88348] Generating level 2 area "G1_2" with seed 78934888
+2026/09/05 12:09:41 1828178843 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 12:09:41 1828178843 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Clearfell]
+2026/09/05 12:11:01 1828259250 2caa229f [DEBUG Client 88348] Generating level 4 area "G1_4" with seed 3384662094
+2026/09/05 12:11:01 1828259671 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 12:11:01 1828259687 7fbd1225 [INFO Client 88348] [SCENE] Set Source [The Grelwood]
+2026/09/05 12:12:38 1828356437 3ef23348 [INFO Client 88348] : TestChar (Monk) is now level 5
+2026/09/05 12:13:40 1828418718 2caa229f [DEBUG Client 88348] Generating level 5 area "G1_5" with seed 3772500507
+2026/09/05 12:13:41 1828418937 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 12:13:41 1828418937 7fbd1225 [INFO Client 88348] [SCENE] Set Source [The Red Vale]
+2026/09/05 12:19:05 1828743375 3ef23348 [INFO Client 88348] : TestChar (Monk) is now level 6
+2026/09/05 12:21:13 1828871062 2caa229f [DEBUG Client 88348] Generating level 4 area "G1_4" with seed 3384662094
+2026/09/05 12:21:13 1828871296 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 12:21:13 1828871312 7fbd1225 [INFO Client 88348] [SCENE] Set Source [The Grelwood]
+2026/09/05 12:22:04 1828922171 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Act 1]
+2026/09/05 12:22:07 1828924890 2caa229f [DEBUG Client 88348] Generating level 15 area "G1_town" with seed 1
+2026/09/05 12:22:07 1828925078 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 12:22:07 1828925078 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Clearfell Encampment]
+2026/09/05 12:23:48 1829026187 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Act 1]
+2026/09/05 12:23:51 1829028859 2caa229f [DEBUG Client 88348] Generating level 4 area "G1_4" with seed 3384662094
+2026/09/05 12:23:51 1829029062 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 12:23:51 1829029062 7fbd1225 [INFO Client 88348] [SCENE] Set Source [The Grelwood]
+2026/09/05 12:24:27 1829064984 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Act 1]
+2026/09/05 12:24:29 1829067093 2caa229f [DEBUG Client 88348] Generating level 15 area "G1_town" with seed 1
+2026/09/05 12:24:29 1829067109 7fbd1225 [INFO Client 88348] [SCENE] Set Source [(null)]
+2026/09/05 12:24:29 1829067109 7fbd1225 [INFO Client 88348] [SCENE] Set Source [Clearfell Encampment]
+2026/09/05 15:02:55 ***** LOG FILE OPENING *****
+2026/09/05 15:03:02 1838580500 7fbd1225 [INFO Client 96804] [SCENE] Set Source [(unknown)]
+2026/09/05 15:03:21 1838598812 7fbd1225 [INFO Client 96804] [SCENE] Set Source [(null)]
+2026/09/05 15:03:21 1838598953 2caa229f [DEBUG Client 96804] Generating level 15 area "G1_town" with seed 1
+2026/09/05 15:03:21 1838599375 7fbd1225 [INFO Client 96804] [SCENE] Set Source [Clearfell Encampment]
+2026/09/05 15:03:57 1838635015 7fbd1225 [INFO Client 96804] [SCENE] Set Source [Act 1]
+2026/09/05 15:04:01 1838639093 2caa229f [DEBUG Client 96804] Generating level 4 area "G1_4" with seed 1687151304
+2026/09/05 15:04:01 1838639593 7fbd1225 [INFO Client 96804] [SCENE] Set Source [(null)]
+2026/09/05 15:04:01 1838639593 7fbd1225 [INFO Client 96804] [SCENE] Set Source [The Grelwood]
+2026/09/05 15:09:58 1838996593 2caa229f [DEBUG Client 96804] Generating level 6 area "G1_6" with seed 3165838425
+2026/09/05 15:09:59 1838996875 7fbd1225 [INFO Client 96804] [SCENE] Set Source [(null)]
+2026/09/05 15:09:59 1838996890 7fbd1225 [INFO Client 96804] [SCENE] Set Source [The Grim Tangle]
+2026/09/05 15:14:23 1839260890 2caa229f [DEBUG Client 96804] Generating level 7 area "G1_7" with seed 2649983831
+2026/09/05 15:14:23 1839261171 7fbd1225 [INFO Client 96804] [SCENE] Set Source [(null)]
+2026/09/05 15:14:23 1839261187 7fbd1225 [INFO Client 96804] [SCENE] Set Source [Cemetery of the Eternals]
+2026/09/05 15:14:47 1839285046 3ef23348 [INFO Client 96804] : TestChar (Monk) is now level 7
+2026/09/05 15:16:58 1839416375 2caa229f [DEBUG Client 96804] Generating level 8 area "G1_8" with seed 1897388442
+2026/09/05 15:16:58 1839416468 7fbd1225 [INFO Client 96804] [SCENE] Set Source [(null)]
+2026/09/05 15:16:58 1839416468 7fbd1225 [INFO Client 96804] [SCENE] Set Source [Mausoleum of the Praetor]
+2026/09/05 15:17:38 1839456453 2caa229f [DEBUG Client 96804] Generating level 15 area "G1_town" with seed 1
+2026/09/05 15:17:38 1839456750 7fbd1225 [INFO Client 96804] [SCENE] Set Source [(null)]
+2026/09/05 15:17:39 1839456750 7fbd1225 [INFO Client 96804] [SCENE] Set Source [Clearfell Encampment]
+2026/09/05 15:20:15 1839613671 2caa229f [DEBUG Client 96804] Generating level 8 area "G1_8" with seed 1897388442
+2026/09/05 15:20:15 1839613734 7fbd1225 [INFO Client 96804] [SCENE] Set Source [(null)]
+2026/09/05 15:20:15 1839613734 7fbd1225 [INFO Client 96804] [SCENE] Set Source [Mausoleum of the Praetor]
+2026/09/05 15:20:53 1839650968 2caa229f [DEBUG Client 96804] Generating level 15 area "G1_town" with seed 1
+2026/09/05 15:20:53 1839650984 7fbd1225 [INFO Client 96804] [SCENE] Set Source [(null)]
+2026/09/05 15:20:53 1839650984 7fbd1225 [INFO Client 96804] [SCENE] Set Source [Clearfell Encampment]
+2026/09/05 15:20:59 1839657234 2caa229f [DEBUG Client 96804] Generating level 8 area "G1_8" with seed 1897388442
+2026/09/05 15:20:59 1839657281 7fbd1225 [INFO Client 96804] [SCENE] Set Source [(null)]
+2026/09/05 15:20:59 1839657281 7fbd1225 [INFO Client 96804] [SCENE] Set Source [Mausoleum of the Praetor]
+2026/09/05 15:22:14 1839732234 2caa229f [DEBUG Client 96804] Generating level 8 area "G1_8" with seed 1897388442
+2026/09/05 15:22:14 1839732328 7fbd1225 [INFO Client 96804] [SCENE] Set Source [(null)]
+2026/09/05 15:22:14 1839732343 7fbd1225 [INFO Client 96804] [SCENE] Set Source [Mausoleum of the Praetor]
+2026/09/05 15:22:25 1839743343 2caa229f [DEBUG Client 96804] Generating level 15 area "G1_town" with seed 1
+2026/09/05 15:22:25 1839743625 7fbd1225 [INFO Client 96804] [SCENE] Set Source [(null)]
+2026/09/05 15:22:25 1839743625 7fbd1225 [INFO Client 96804] [SCENE] Set Source [Clearfell Encampment]
+2026/09/05 15:23:07 1839785687 2caa229f [DEBUG Client 96804] Generating level 8 area "G1_8" with seed 1897388442
+2026/09/05 15:23:07 1839785750 7fbd1225 [INFO Client 96804] [SCENE] Set Source [(null)]
