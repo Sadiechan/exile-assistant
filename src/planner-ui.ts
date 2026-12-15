@@ -2,6 +2,8 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import gems from "../data/gems.json";
+import skills from "../data/skills.json";
+import { levelingPlan, profileOf, type PlanStep, type SkillDb } from "./engine";
 import type { GameState } from "./guide";
 import {
   available,
@@ -21,7 +23,16 @@ const STORE = "exile-assistant.build";
 const $ = (id: string) => document.getElementById(id)!;
 
 let build: PobBuild | null = load();
-let planner: Planner | null = build ? toPlanner(build, db) : null;
+let planner: Planner | null = null;
+let plan: PlanStep[] = [];
+setBuild(build);
+
+function setBuild(b: PobBuild | null) {
+  build = b;
+  planner = b ? toPlanner(b, db) : null;
+  // Without leveling stages in the PoB, the engine works out the way there.
+  plan = planner && planner.stages.length === 1 ? levelingPlan(profileOf(planner, db), db, skills as SkillDb) : [];
+}
 let last: GameState | null = null;
 
 function load(): PobBuild | null {
@@ -55,9 +66,58 @@ function gemEl(gem: PlanGem, level: number, main: boolean): HTMLElement {
   return span;
 }
 
+function line(cls: string | null, ...parts: (string | Node)[]): HTMLElement {
+  const p = el("p", cls, "");
+  p.append(...parts);
+  return p;
+}
+
+/** "Use now" box: best main skill and supports for your level, with alternatives. */
+function renderEngine(level: number) {
+  const box = $("engine");
+  box.hidden = plan.length === 0;
+  $("final-title").hidden = plan.length === 0;
+  if (!plan.length) return;
+  let i = 0;
+  plan.forEach((step, j) => {
+    if (step.fromLevel <= level) i = j;
+  });
+  const { rec } = plan[i];
+  const next = plan[i + 1];
+  const best = rec.mains[0];
+  const rows: HTMLElement[] = [];
+  if (best) {
+    rows.push(line(null, el("span", "k", "Use now"), el("span", "best", best.name), " ", el("span", "why", best.reasons.join(", "))));
+    const alts = rec.mains.slice(1);
+    if (alts.length) rows.push(line(null, el("span", "k", "Or"), alts.map((a) => a.name).join(", ")));
+  }
+  if (rec.supports.length) {
+    rows.push(
+      line(
+        null,
+        el("span", "k", `Supports (${rec.sockets})`),
+        ...rec.supports.flatMap((s, n) => {
+          const sp = el("span", null, s.name);
+          sp.title = s.reasons.join(", ");
+          return n ? [", ", sp] : [sp];
+        }),
+      ),
+    );
+  }
+  if (rec.supportAlts.length) rows.push(line(null, el("span", "k", "Also good"), rec.supportAlts.map((a) => a.name).join(", ")));
+  if (next) {
+    const now = new Set([rec.mains[0]?.name, ...rec.supports.map((s) => s.name)]);
+    const add = [next.rec.mains[0]?.name, ...next.rec.supports.map((s) => s.name)].filter((n) => n && !now.has(n));
+    if (add.length) rows.push(line("change", `At ${next.fromLevel}: ${add.join(", ")}`));
+  }
+  box.replaceChildren(...rows);
+}
+
 export function renderPlanner(s: GameState | null = last) {
   last = s;
   if (!planner) {
+    $("engine").hidden = true;
+    $("final-title").hidden = true;
     $("build-title").textContent = "No build loaded";
     $("build-stage").textContent = "";
     $("build-groups").replaceChildren();
@@ -65,6 +125,7 @@ export function renderPlanner(s: GameState | null = last) {
     return;
   }
   const level = s?.level ?? 1;
+  renderEngine(level);
   const idx = stageFor(planner, level);
   const stage = planner.stages[idx];
   const next = planner.stages[idx + 1];
@@ -103,8 +164,7 @@ async function importBuild(e: Event) {
   err.textContent = "Importing…";
   try {
     const b = await invoke<PobBuild>("import_build", { input });
-    build = b;
-    planner = toPlanner(b, db);
+    setBuild(b);
     localStorage.setItem(STORE, JSON.stringify(b));
     ($("build-code") as HTMLTextAreaElement).value = "";
     err.textContent = "";

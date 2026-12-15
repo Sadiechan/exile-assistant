@@ -10,6 +10,7 @@ Solo lee el fichero de log. No lee la memoria del juego ni automatiza nada.
 - `src-tauri`: app Tauri 2 con ventana transparente, siempre encima y que deja pasar los clics al juego.
 - `src`: interfaz del overlay y lógica de la guía.
 - `crates/pob`: lee códigos de Path of Building (PoE 2) y enlaces de pobb.in, maxroll, poe.ninja, pob.codes, poe2db y pastebin.
+- `src/engine.ts`: motor sin guía. Lee del build final el tipo de habilidad, el arma, los daños y los soportes de cada habilidad, y para cada nivel recomienda la mejor habilidad principal y sus soportes, con alternativas y el motivo. `data/skills.json` (de PoB-PoE2) dice qué soporte vale para qué habilidad.
 - `data/gems.json`: 1.243 gemas de PoB-PoE2 (tags, tier, armas). `data/planner/gem-unlocks.json`: a qué nivel se consigue cada tier.
 - `data/campaign`: `areas.json` (72 áreas de los actos 1 a 4, extraídas de partidas reales) y la guía del Acto 1 (`act1.json`, borrador por verificar en 1.0).
 
@@ -46,6 +47,7 @@ Regenerar las gemas tras un parche (desde un clon de PathOfBuilding-PoE2):
 
 ```sh
 python -I scripts/extract_gems.py <PathOfBuilding-PoE2>/src/Data/Gems.lua data/gems.json
+python -I scripts/extract_skills.py <PathOfBuilding-PoE2>/src/Data/Skills data/gems.json data/skills.json
 ```
 
 Ver como JSON lo que lee el planner de un código PoB:
