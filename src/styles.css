@@ -68,7 +68,14 @@ footer .label { color: #b8a982; margin-right: 6px; }
 #tree-next .kind { color: #b8a982; font-size: 11px; }
 #tree-next .stat { color: #a9a294; font-size: 11.5px; padding-left: 14px; }
 #tree-map { margin-top: 4px; }
-.minimap { width: 100%; height: 150px; background: rgba(0, 0, 0, 0.3); border-radius: 6px; }
+.minimap { width: 100%; aspect-ratio: 2 / 1; background: rgba(0, 0, 0, 0.3); border-radius: 6px; cursor: zoom-out; }
+.minimap.whole { cursor: zoom-in; }
+.minimap line.off { stroke: rgba(200, 190, 170, 0.12); }
+.minimap circle.off { fill: rgba(200, 190, 170, 0.18); }
+.minimap circle.next { stroke: #dff4ff; stroke-width: 6; }
+.minimap text { text-anchor: middle; font-family: inherit; paint-order: stroke; stroke: rgba(0, 0, 0, 0.8); stroke-width: 8; }
+.minimap text.num { fill: #bfe9ff; font-weight: 700; }
+.minimap text.label { fill: #f3e3b5; }
 .minimap line.have { stroke: #e7c46a; }
 .minimap line.next { stroke: #6ac1e7; }
 .minimap line.later { stroke: rgba(200, 190, 170, 0.25); }

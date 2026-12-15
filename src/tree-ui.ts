@@ -62,57 +62,111 @@ function pointItem(p: OrderedPoint): HTMLElement {
   return li;
 }
 
-/** Target nodes as dots, links between them, with what you have, what's next and the rest. */
-function miniMap(have: Set<number>, next: Set<number>): SVGSVGElement {
-  const ids = [...targetIds].filter((id) => tree.nodes[id] && !tree.nodes[id].a);
-  if (start != null) ids.push(start);
-  const xs = ids.map((id) => tree.nodes[id].x);
-  const ys = ids.map((id) => tree.nodes[id].y);
-  const pad = 400;
-  const minX = Math.min(...xs) - pad;
-  const minY = Math.min(...ys) - pad;
-  const w = Math.max(...xs) - minX + pad;
-  const h = Math.max(...ys) - minY + pad;
-  const svg = document.createElementNS(SVG, "svg");
-  svg.setAttribute("viewBox", `${minX} ${minY} ${w} ${h}`);
-  svg.setAttribute("class", "minimap");
-  const r = Math.max(w, h) / 120;
-  const set = new Set(ids);
-  const state = (id: number) => (id === start || have.has(id) ? "have" : next.has(id) ? "next" : "later");
-  for (const id of ids) {
+let zoomed = true;
+
+function svgEl(tag: string, attrs: Record<string, string | number>): SVGElement {
+  const e = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+  return e;
+}
+
+/**
+ * The tree around the next points: every nearby node the game shows (faint),
+ * the build's path (gold = taken, blue = next, grey = later), and the next
+ * points numbered like the list. Click to see the whole build instead.
+ */
+function miniMap(have: Set<number>, next: OrderedPoint[]): SVGSVGElement {
+  const nextIds = new Set(next.map((p) => p.id));
+  const build = [...targetIds].filter((id) => tree.nodes[id] && !tree.nodes[id].a);
+  if (start != null) build.push(start);
+  const state = (id: number) =>
+    id === start || have.has(id) ? "have" : nextIds.has(id) ? "next" : targetIds.has(id) ? "later" : "off";
+
+  // Frame: the next points and the node each one attaches to; or the whole build.
+  let focus: number[];
+  if (zoomed && next.length) {
+    focus = next.map((p) => p.id);
+    const first = tree.nodes[next[0].id];
+    const anchor = first.c.find((nb) => have.has(nb) || nb === start);
+    if (anchor != null) focus.push(anchor);
+  } else {
+    focus = build;
+  }
+  const xs = focus.map((id) => tree.nodes[id].x);
+  const ys = focus.map((id) => tree.nodes[id].y);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const pad = zoomed && next.length ? 350 : 400;
+  // Keep the map's 2:1 shape and a minimum size so a short path isn't over-zoomed.
+  let h = Math.max(Math.max(...ys) - Math.min(...ys) + pad * 2, 1100);
+  let w = Math.max(Math.max(...xs) - Math.min(...xs) + pad * 2, h * 2);
+  h = Math.max(h, w / 2);
+  w = h * 2;
+  const minX = cx - w / 2;
+  const minY = cy - h / 2;
+  const inView = (n: TreeNode) => n.x >= minX - 200 && n.x <= minX + w + 200 && n.y >= minY - 200 && n.y <= minY + h + 200;
+
+  const svg = svgEl("svg", { viewBox: `${minX} ${minY} ${w} ${h}`, class: `minimap ${zoomed ? "zoomed" : "whole"}` }) as SVGSVGElement;
+  const r = h / 70;
+  const shown = zoomed
+    ? Object.keys(tree.nodes).map(Number).filter((id) => !tree.nodes[id].a && tree.nodes[id].k !== "ascStart" && inView(tree.nodes[id]))
+    : build;
+  const set = new Set(shown);
+
+  const lines = svgEl("g", {});
+  for (const id of shown) {
     for (const nb of tree.nodes[id].c) {
       if (nb < id || !set.has(nb)) continue;
       const a = tree.nodes[id];
       const b = tree.nodes[nb];
-      const line = document.createElementNS(SVG, "line");
-      line.setAttribute("x1", String(a.x));
-      line.setAttribute("y1", String(a.y));
-      line.setAttribute("x2", String(b.x));
-      line.setAttribute("y2", String(b.y));
       const s1 = state(id);
       const s2 = state(nb);
-      line.setAttribute("class", s1 === "have" && s2 === "have" ? "have" : s1 !== "later" && s2 !== "later" ? "next" : "later");
-      line.setAttribute("stroke-width", String(r * 0.5));
-      svg.append(line);
+      const cls = s1 === "have" && s2 === "have" ? "have" : s1 !== "later" && s1 !== "off" && s2 !== "later" && s2 !== "off" ? "next" : targetIds.has(id) && targetIds.has(nb) ? "later" : "off";
+      lines.append(svgEl("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: cls, "stroke-width": r * (cls === "off" ? 0.3 : 0.55) }));
     }
   }
-  for (const id of ids) {
+  svg.append(lines);
+
+  const order = (id: number) => ["off", "later", "have", "next"].indexOf(state(id));
+  for (const id of [...shown].sort((x, y) => order(x) - order(y))) {
     const n = tree.nodes[id];
     const big = n.k === "notable" || n.k === "keystone" || n.k === "jewel" || n.k === "start";
-    const c = document.createElementNS(SVG, "circle");
-    c.setAttribute("cx", String(n.x));
-    c.setAttribute("cy", String(n.y));
-    c.setAttribute("r", String(big ? r * 1.8 : r));
-    c.setAttribute("class", `${state(id)} ${n.k}`);
-    const t = document.createElementNS(SVG, "title");
+    const c = svgEl("circle", { cx: n.x, cy: n.y, r: (big ? 1.8 : 1) * r * (n.k === "keystone" ? 1.3 : 1), class: `${state(id)} ${n.k}` });
+    const t = svgEl("title", {});
     t.textContent = n.n;
     c.append(t);
     svg.append(c);
   }
+
+  // Numbers on the next points, matching the list; names on the notables ahead.
+  if (zoomed) {
+    for (const p of next) {
+      const n = tree.nodes[p.id];
+      const big = n.k !== "attribute" && n.k !== "small";
+      const num = svgEl("text", { x: n.x, y: n.y - r * (big ? 2.4 : 1.6), class: "num", "font-size": r * 3 });
+      num.textContent = String(p.index);
+      svg.append(num);
+      if (big) {
+        const label = svgEl("text", { x: n.x, y: n.y + r * 5, class: "label", "font-size": r * 2.6 });
+        label.textContent = n.n;
+        svg.append(label);
+      }
+    }
+  }
+  svg.addEventListener("click", () => {
+    zoomed = !zoomed;
+    renderTree(lastLevel);
+  });
+  const hint = svgEl("title", {});
+  hint.textContent = zoomed ? "Click to see the whole build" : "Click to zoom in on the next points";
+  svg.prepend(hint);
   return svg;
 }
 
+let lastLevel = 1;
+
 export function renderTree(level: number) {
+  lastLevel = level;
   const list = $("tree-next");
   if (!order.length) {
     $("tree-title").textContent = targetIds.size ? "Could not place this tree" : "No build loaded";
@@ -131,5 +185,5 @@ export function renderTree(level: number) {
   list.replaceChildren(...pr.next.map(pointItem));
   const ascNotables = asc.filter((p) => p.node.k === "notable").map((p) => p.node.n);
   $("tree-asc").textContent = ascNotables.length ? `Ascendancy: ${ascNotables.join(" → ")}` : "";
-  $("tree-map").replaceChildren(miniMap(new Set(pr.allocated.map((p) => p.id)), new Set(pr.next.map((p) => p.id))));
+  $("tree-map").replaceChildren(miniMap(new Set(pr.allocated.map((p) => p.id)), pr.next));
 }
