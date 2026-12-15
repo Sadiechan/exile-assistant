@@ -602,10 +602,22 @@ export function recommend(level: number, prof: Profile, gems: GemDb, skills: Ski
       if ((bestByFamily.get(fam)?.score ?? -Infinity) < p.score) bestByFamily.set(fam, p);
     }
     // A support with no reason to be there is left out rather than filling a socket.
-    const ranked = [...bestByFamily.values()].filter((p) => p.reasons.length && p.score > 0).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+    const ranked = [...bestByFamily.values()]
+      .filter((p) => p.reasons.length && p.score > 0)
+      .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
     // While leveling, PoB's own pick wins: it tried every support. Your final
     // skill keeps its final setup, which carries more than damage.
-    const pob = !finalReady && mainSim ? mainSim.run.cs ?? [] : [];
+    // Builder rules PoB can't see: for clearing, an area skill keeps its area
+    // (Concentrated Area goes to bosses), and nothing that locks the skill
+    // behind moving first (Hit and Run) on the button you press all the time.
+    const descOf = (name: string) => {
+      const g = all.find((x) => x.name === name && x.support);
+      return (g?.skillId && skills[g.skillId]?.description) || "";
+    };
+    const areaSkill = bestGem?.tags.includes("area") ?? false;
+    const clunky = (name: string) => /\bcan only be used after\b|\busage condition\b/i.test(descOf(name));
+    const shrinks = (name: string) => areaSkill && /\barea to be smaller\b|\bless area\b|\bsmaller area\b/i.test(descOf(name));
+    const pob = !finalReady && mainSim ? (mainSim.run.cs ?? []).filter((n) => !clunky(n) && !shrinks(n)) : [];
     const pobBoss = !finalReady && mainSim ? (mainSim.run.bs ?? []).filter((n) => !pob.includes(n)) : [];
     const pick = (name: string, why: string): Pick => {
       const g = all.find((x) => x.name === name && x.support);
@@ -618,16 +630,20 @@ export function recommend(level: number, prof: Profile, gems: GemDb, skills: Ski
     };
     supports = pob.slice(0, sockets).map((n) => pick(n, "PoB's pick for clearing"));
     const taken = new Set(supports.map((x) => famOf(x.name)));
-    for (const r of ranked) {
+    // An area skill that clears gets a bigger area before anything else fills the sockets.
+    const grows = (name: string) => areaSkill && /\bmaking it larger\b|\bmore area\b|\blarger area\b/i.test(descOf(name));
+    const fill = [...ranked.filter((r) => grows(r.name)), ...ranked.filter((r) => !grows(r.name))];
+    for (const r of fill) {
       if (supports.length >= sockets) break;
+      if (clunky(r.name) || shrinks(r.name)) continue;
       if (!taken.has(famOf(r.name))) {
         supports.push(r);
         taken.add(famOf(r.name));
       }
     }
     supportAlts = [
-      ...pobBoss.map((n) => pick(n, "PoB's pick for bosses")),
-      ...ranked.filter((r) => !taken.has(famOf(r.name)) && !pobBoss.includes(r.name)),
+      ...pobBoss.filter((n) => !clunky(n)).map((n) => pick(n, "PoB's pick for bosses")),
+      ...ranked.filter((r) => !taken.has(famOf(r.name)) && !pobBoss.includes(r.name) && !clunky(r.name)),
     ].slice(0, 3);
   }
 
