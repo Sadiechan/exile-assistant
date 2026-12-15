@@ -20,7 +20,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: cargo test --workspace
-      - run: npx tauri build
+      # Sin clave de firma: compila sin los artefactos del actualizador.
+      - run: npx tauri build --config '{"bundle":{"createUpdaterArtifacts":false}}'
+        shell: bash
       - uses: actions/upload-artifact@v4
         with:
           name: ExileAssistant-windows

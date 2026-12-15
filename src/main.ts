@@ -43,6 +43,29 @@ function render(s: GameState) {
   $("next").textContent = guide && idx >= 0 ? nextStep(guide, idx)?.title ?? "End of act" : "—";
 }
 
+type UpdateStatus =
+  | { status: "up_to_date" }
+  | { status: "available"; version: string }
+  | { status: "installing"; version: string }
+  | { status: "error"; message: string };
+
+function renderUpdate(u: UpdateStatus) {
+  const el = $("update");
+  el.hidden = u.status === "up_to_date";
+  if (u.status === "available") {
+    el.textContent = `Update ${u.version} available.`;
+    const b = document.createElement("button");
+    b.textContent = "Install";
+    b.addEventListener("click", () => invoke("install_update"));
+    el.append(b);
+    el.append(" (edit mode: Ctrl+Alt+E)");
+  } else if (u.status === "installing") {
+    el.textContent = `Installing ${u.version}… the overlay will restart.`;
+  } else if (u.status === "error") {
+    el.textContent = `Update check failed: ${u.message}`;
+  }
+}
+
 window.addEventListener("DOMContentLoaded", async () => {
   render(await invoke<GameState>("get_state"));
   await listen<GameState>("game-state", (e) => render(e.payload));
@@ -50,7 +73,10 @@ window.addEventListener("DOMContentLoaded", async () => {
     const m = $("mode");
     m.textContent = e.payload ? "edit mode" : "game mode";
     m.classList.toggle("on", e.payload);
+    $("overlay").classList.toggle("edit", e.payload);
   });
+  $("close").addEventListener("click", () => invoke("quit"));
+  await listen<UpdateStatus>("update-status", (e) => renderUpdate(e.payload));
   await listen("log-missing", () => {
     $("act").textContent = "Client.txt not found";
   });
