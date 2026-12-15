@@ -20,7 +20,8 @@ Solo lee el fichero de log. No lee la memoria del juego ni automatiza nada.
 2. Abre ExileAssistant. Busca el `Client.txt` solo; si no lo encuentra, define la variable de entorno `EXILE_ASSISTANT_LOG` con la ruta.
 3. `Ctrl+Alt+E` alterna entre **modo juego** (los clics pasan al juego) y **modo edición** (puedes arrastrar el overlay desde la cabecera y cerrarlo con la ✕).
 4. `Ctrl+Alt+O` muestra u oculta el overlay. El icono de la bandeja del sistema tiene las mismas opciones, *Check for updates* y *Quit*.
-5. `Ctrl+Alt+B` cambia entre la guía (*Guide*) y el planner (*Build*). En modo edición puedes pegar un código o enlace de Path of Building en *Build*.
+5. `Ctrl+Alt+B` cambia entre la guía (*Guide*), el planner (*Build*) y el árbol (*Tree*). En modo edición puedes pegar en *Build* un código o enlace de Path of Building o el contenido de un `.build`, o elegir un archivo del Build Planner del juego (`Documents/My Games/Path of Exile 2/BuildPlanner`).
+6. *Tree* muestra los siguientes puntos pasivos para tu nivel y un mini mapa. Si el `.build` da niveles a los nodos, se respetan; si no, va primero por el camino más corto a los notables y keystones que más aportan.
 
 ## Actualizaciones
 
@@ -48,6 +49,7 @@ Regenerar las gemas tras un parche (desde un clon de PathOfBuilding-PoE2):
 ```sh
 python -I scripts/extract_gems.py <PathOfBuilding-PoE2>/src/Data/Gems.lua data/gems.json
 python -I scripts/extract_skills.py <PathOfBuilding-PoE2>/src/Data/Skills data/gems.json data/skills.json
+python -I scripts/extract_tree.py <PathOfBuilding-PoE2>/src/TreeData/1_0/tree.lua data/tree.json
 ```
 
 Ver como JSON lo que lee el planner de un código PoB:

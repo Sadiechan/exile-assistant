@@ -13,6 +13,7 @@
         <nav id="tabs" title="Ctrl+Alt+B switches view">
           <span data-view="guide" class="on">Guide</span>
           <span data-view="build">Build</span>
+          <span data-view="tree">Tree</span>
         </nav>
         <span class="right"><span id="mode" title="Ctrl+Alt+E toggles the mode">game mode</span><button id="close" title="Quit ExileAssistant">✕</button></span>
       </header>
@@ -35,13 +36,21 @@
         <ul id="build-groups"></ul>
         <p id="build-next" class="next-gems"></p>
         <form id="build-import">
-          <textarea id="build-code" rows="3" placeholder="Paste a Path of Building code or a pobb.in, maxroll or poe.ninja link"></textarea>
+          <select id="build-files" title="Builds saved with the in-game Build Planner"></select>
+          <textarea id="build-code" rows="3" placeholder="Paste a Path of Building code, a pobb.in, maxroll or poe.ninja link, or the contents of a .build file"></textarea>
           <div class="row">
             <button type="submit">Import build</button>
             <span id="build-error"></span>
           </div>
         </form>
         <p id="build-hint" class="hint">Press Ctrl+Alt+E to import or change the build.</p>
+      </section>
+      <section id="tree-view" hidden>
+        <h1 id="tree-title">No build loaded</h1>
+        <p id="tree-summary" class="level"></p>
+        <ol id="tree-next"></ol>
+        <p id="tree-asc" class="next-gems"></p>
+        <div id="tree-map"></div>
       </section>
     </main>
   </body>

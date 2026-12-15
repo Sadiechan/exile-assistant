@@ -1,0 +1,17 @@
+{
+  "_source": "PoB-PoE2 Data/QuestRewards.lua (1.0). Each gives +2 weapon set passive points; area level is when you can get it.",
+  "rewards": [
+    { "act": 1, "areaLevel": 10, "from": "Crowbell", "points": 2 },
+    { "act": 1, "areaLevel": 12, "from": "Una's Lute", "points": 2 },
+    { "act": 2, "areaLevel": 25, "from": "Kabala", "points": 2 },
+    { "act": 2, "areaLevel": 28, "from": "The Final Letter", "points": 2 },
+    { "act": 3, "areaLevel": 34, "from": "Mighty Silverfist", "points": 2 },
+    { "act": 3, "areaLevel": 44, "from": "Blood Sacrifice", "points": 2 },
+    { "act": 4, "areaLevel": 51, "from": "Blind Beast", "points": 2 },
+    { "act": 4, "areaLevel": 51, "from": "Hinekora", "points": 2 },
+    { "act": 5, "areaLevel": 61, "from": "Clearing The Way", "points": 2 },
+    { "act": 5, "areaLevel": 62, "from": "Abominable Yeti", "points": 2 },
+    { "act": 6, "areaLevel": 62, "from": "Siege Of Oriath", "points": 2 },
+    { "act": 5, "areaLevel": 64, "from": "Oswin", "points": 2 }
+  ]
+}

@@ -1,9 +1,14 @@
-// Build view of the overlay: import a PoB build and show its gems for your level.
+// Build and Tree views of the overlay: load a PoB build or a Build Planner
+// file, show its gems for your level and the passive points to take next.
 
 import { invoke } from "@tauri-apps/api/core";
 import gems from "../data/gems.json";
 import skills from "../data/skills.json";
-import { levelingPlan, profileOf, type PlanStep, type SkillDb } from "./engine";
+import treeJson from "../data/tree.json";
+import { buildFileToPlanner, parseBuildFile } from "./buildfile";
+import { levelingPlan, profileOf, type PlanStep, type Profile, type SkillDb } from "./engine";
+import { renderTree, setTreePlan } from "./tree-ui";
+import type { TreeData } from "./tree";
 import type { GameState } from "./guide";
 import {
   available,
@@ -18,30 +23,42 @@ import {
 } from "./planner";
 
 const db = gems as GemDb;
+const tree = treeJson as unknown as TreeData;
 const STORE = "exile-assistant.build";
 
 const $ = (id: string) => document.getElementById(id)!;
 
-let build: PobBuild | null = load();
+/** What was loaded: a PoB build, or the text of a Build Planner file. */
+type Source = { kind: "pob"; build: PobBuild } | { kind: "buildfile"; text: string };
+
 let planner: Planner | null = null;
 let plan: PlanStep[] = [];
-setBuild(build);
-
-function setBuild(b: PobBuild | null) {
-  build = b;
-  planner = b ? toPlanner(b, db) : null;
-  // Without leveling stages in the PoB, the engine works out the way there.
-  plan = planner && planner.stages.length === 1 ? levelingPlan(profileOf(planner, db), db, skills as SkillDb) : [];
-}
 let last: GameState | null = null;
+setSource(load());
 
-function load(): PobBuild | null {
+function setSource(src: Source | null) {
+  planner = !src ? null : src.kind === "pob" ? toPlanner(src.build, db) : buildFileToPlanner(parseBuildFile(src.text), db, tree);
+  const profile: Profile | null = planner ? profileOf(planner, db) : null;
+  // Without leveling stages, the engine works out the way to the final build.
+  plan = planner && profile && planner.stages.length === 1 ? levelingPlan(profile, db, skills as SkillDb) : [];
+  setTreePlan(planner, profile);
+}
+
+function load(): Source | null {
   try {
     const raw = localStorage.getItem(STORE);
-    return raw ? (JSON.parse(raw) as PobBuild) : null;
+    if (!raw) return null;
+    const v = JSON.parse(raw);
+    // v0.4.0 stored the PoB build itself.
+    return v && "skill_sets" in v ? { kind: "pob", build: v as PobBuild } : (v as Source);
   } catch {
     return null;
   }
+}
+
+function save(src: Source) {
+  setSource(src);
+  localStorage.setItem(STORE, JSON.stringify(src));
 }
 
 function el(tag: string, cls: string | null, text: string): HTMLElement {
@@ -115,6 +132,7 @@ function renderEngine(level: number) {
 
 export function renderPlanner(s: GameState | null = last) {
   last = s;
+  renderTree(s?.level ?? 1);
   if (!planner) {
     $("engine").hidden = true;
     $("final-title").hidden = true;
@@ -130,7 +148,7 @@ export function renderPlanner(s: GameState | null = last) {
   const stage = planner.stages[idx];
   const next = planner.stages[idx + 1];
 
-  $("build-title").textContent = [planner.ascendancy ?? planner.class, stage.title].join(" · ");
+  $("build-title").textContent = [planner.name ?? planner.ascendancy ?? planner.class, stage.title].join(" · ");
   $("build-stage").textContent = next
     ? `Level ${level} · next stage "${next.title}" at level ${next.fromLevel}`
     : `Level ${level} · ${planner.stages.length > 1 ? "last stage" : "single-stage build"}`;
@@ -157,37 +175,84 @@ export function renderPlanner(s: GameState | null = last) {
   $("build-next").textContent = parts.join(". ");
 }
 
+function loaded() {
+  ($("build-code") as HTMLTextAreaElement).value = "";
+  $("build-error").textContent = "";
+  renderPlanner();
+}
+
+/** Pasted text: a Build Planner file (JSON) or a PoB code or link. */
 async function importBuild(e: Event) {
   e.preventDefault();
-  const input = ($("build-code") as HTMLTextAreaElement).value;
+  const input = ($("build-code") as HTMLTextAreaElement).value.trim();
   const err = $("build-error");
   err.textContent = "Importing…";
   try {
-    const b = await invoke<PobBuild>("import_build", { input });
-    setBuild(b);
-    localStorage.setItem(STORE, JSON.stringify(b));
-    ($("build-code") as HTMLTextAreaElement).value = "";
-    err.textContent = "";
-    renderPlanner();
+    if (input.startsWith("{")) {
+      parseBuildFile(input); // throws with a readable message
+      save({ kind: "buildfile", text: input });
+    } else {
+      save({ kind: "pob", build: await invoke<PobBuild>("import_build", { input }) });
+    }
+    loaded();
   } catch (x) {
-    err.textContent = String(x);
+    err.textContent = x instanceof Error ? x.message : String(x);
   }
 }
 
-export function setView(view: "guide" | "build") {
-  $("guide-view").hidden = view !== "guide";
-  $("build-view").hidden = view !== "build";
-  document.querySelectorAll<HTMLElement>("#tabs span").forEach((t) => t.classList.toggle("on", t.dataset.view === view));
+/** Fills the list of Build Planner files from the game's folder. */
+async function refreshFiles() {
+  const sel = $("build-files") as HTMLSelectElement;
+  let files: { name: string }[] = [];
+  try {
+    files = await invoke<{ name: string }[]>("list_build_files");
+  } catch {
+    files = [];
+  }
+  sel.replaceChildren(
+    el("option", null, files.length ? "Build Planner files…" : "No files in Documents/My Games/Path of Exile 2/BuildPlanner"),
+    ...files.map((f) => {
+      const o = el("option", null, f.name.replace(/\.build$/i, "")) as HTMLOptionElement;
+      o.value = f.name;
+      return o;
+    }),
+  );
 }
 
+async function loadFile() {
+  const name = ($("build-files") as HTMLSelectElement).value;
+  if (!name.toLowerCase().endsWith(".build")) return;
+  const err = $("build-error");
+  try {
+    const text = await invoke<string>("read_build_file", { name });
+    parseBuildFile(text);
+    save({ kind: "buildfile", text });
+    loaded();
+  } catch (x) {
+    err.textContent = x instanceof Error ? x.message : String(x);
+  }
+}
+
+const VIEWS = ["guide", "build", "tree"] as const;
+type View = (typeof VIEWS)[number];
+
+export function setView(view: View) {
+  for (const v of VIEWS) $(`${v}-view`).hidden = v !== view;
+  document.querySelectorAll<HTMLElement>("#tabs span").forEach((t) => t.classList.toggle("on", t.dataset.view === view));
+  if (view === "build") void refreshFiles();
+}
+
+/** Ctrl+Alt+B: Guide, Build, Tree, and back. */
 export function switchView() {
-  setView($("build-view").hidden ? "build" : "guide");
+  const cur = VIEWS.findIndex((v) => !$(`${v}-view`).hidden);
+  setView(VIEWS[(cur + 1) % VIEWS.length]);
 }
 
 export function initPlanner() {
   $("build-import").addEventListener("submit", importBuild);
+  $("build-files").addEventListener("change", loadFile);
   document.querySelectorAll<HTMLElement>("#tabs span").forEach((t) =>
-    t.addEventListener("click", () => setView(t.dataset.view as "guide" | "build")),
+    t.addEventListener("click", () => setView(t.dataset.view as View)),
   );
   renderPlanner(null);
 }

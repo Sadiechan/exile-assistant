@@ -1,6 +1,7 @@
 // Build planner logic: no Tauri or DOM here, so it can be tested.
 
 import unlocks from "../data/planner/gem-unlocks.json";
+import type { TreeTarget } from "./tree";
 
 /** Build as returned by the Rust `import_build` command. */
 export interface PobGem {
@@ -76,6 +77,9 @@ export interface Planner {
   ascendancy: string | null;
   buildLevel: number;
   stages: Stage[];
+  /** Passive tree nodes the build wants, with planner levels when known. */
+  tree: TreeTarget[];
+  name?: string;
 }
 
 const skillTierLevel = unlocks.uncutSkillGemItemLevel as Record<string, number>;
@@ -164,7 +168,26 @@ export function toPlanner(build: PobBuild, db: GemDb): Planner {
     prev = s.fromLevel;
   });
 
-  return { class: build.class, ascendancy: build.ascendancy, buildLevel: build.level, stages };
+  return { class: build.class, ascendancy: build.ascendancy, buildLevel: build.level, stages, tree: treeTargets(build) };
+}
+
+/**
+ * Tree nodes from the PoB's tree specs. With several specs (leveling trees
+ * titled "Lvl 30" and so on), a node gets the level of the first spec that has it.
+ */
+export function treeTargets(build: PobBuild): TreeTarget[] {
+  const specs = build.trees;
+  if (!specs.length) return [];
+  const last = specs[specs.length - 1];
+  if (specs.length === 1) return last.nodes.map((id) => ({ id }));
+  const first = new Map<number, number>();
+  let prev = 0;
+  specs.forEach((spec, i) => {
+    const lv = i === 0 ? 1 : Math.max(levelFromTitle(spec.title) ?? prev + 1, prev + 1);
+    prev = lv;
+    for (const id of spec.nodes) if (!first.has(id)) first.set(id, lv);
+  });
+  return last.nodes.map((id) => ({ id, from: first.get(id) }));
 }
 
 export function stageFor(p: Planner, level: number): number {
