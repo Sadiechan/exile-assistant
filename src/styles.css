@@ -70,15 +70,15 @@ footer .label { color: #b8a982; margin-right: 6px; }
 #tree-map { margin-top: 4px; }
 .minimap { width: 100%; aspect-ratio: 2 / 1; background: rgba(0, 0, 0, 0.3); border-radius: 6px; cursor: zoom-out; }
 .minimap.whole { cursor: zoom-in; }
-.minimap line.off { stroke: rgba(200, 190, 170, 0.12); }
+.minimap path.off, .minimap line.off { stroke: rgba(200, 190, 170, 0.12); }
 .minimap circle.off { fill: rgba(200, 190, 170, 0.18); }
 .minimap circle.next { stroke: #dff4ff; stroke-width: 6; }
 .minimap text { text-anchor: middle; font-family: inherit; paint-order: stroke; stroke: rgba(0, 0, 0, 0.8); stroke-width: 8; }
 .minimap text.num { fill: #bfe9ff; font-weight: 700; }
 .minimap text.label { fill: #f3e3b5; }
-.minimap line.have { stroke: #e7c46a; }
-.minimap line.next { stroke: #6ac1e7; }
-.minimap line.later { stroke: rgba(200, 190, 170, 0.25); }
+.minimap path.have, .minimap line.have { stroke: #e7c46a; }
+.minimap path.next, .minimap line.next { stroke: #6ac1e7; }
+.minimap path.later, .minimap line.later { stroke: rgba(200, 190, 170, 0.25); }
 .minimap circle.have { fill: #e7c46a; }
 .minimap circle.next { fill: #6ac1e7; }
 .minimap circle.later { fill: rgba(200, 190, 170, 0.35); }
@@ -112,3 +112,7 @@ footer .label { color: #b8a982; margin-right: 6px; }
 #gear-slots li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #gear-slots li.empty { color: #6f695d; }
 #gear-slots .score { color: #e7c46a; }
+#tree-next .pt.detour { color: #c9a6f0; }
+#tree-next .kind.lev { color: #a98bd0; }
+.minimap circle.detour { fill: rgba(190, 150, 240, 0.55); }
+.minimap path.detour, .minimap line.detour { stroke: rgba(190, 150, 240, 0.4); }

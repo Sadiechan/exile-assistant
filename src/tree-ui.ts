@@ -2,18 +2,24 @@
 
 import treeJson from "../data/tree.json";
 import type { Profile } from "./engine";
+import { statWeight, templateOf, wantsOf } from "./items";
 import type { Planner } from "./planner";
 import {
+  forClass,
   orderAscendancy,
   orderPoints,
+  pointsAt,
   progressAt,
+  refundPoint,
+  type Leveling,
   startFor,
   type OrderedPoint,
   type TreeData,
   type TreeNode,
 } from "./tree";
 
-const tree = treeJson as unknown as TreeData;
+const fullTree = treeJson as unknown as TreeData;
+let tree = fullTree;
 const SVG = "http://www.w3.org/2000/svg";
 const $ = (id: string) => document.getElementById(id)!;
 
@@ -22,25 +28,48 @@ let asc: OrderedPoint[] = [];
 let targetIds = new Set<number>();
 let start: number | null = null;
 
-/** Words in node stats that match the build: damage types, weapon, attack or spell. */
+/** How much a node's stats help the build, using the same weights as the Gear tab. */
 function weightFor(profile: Profile | null): (n: TreeNode) => number {
   if (!profile) return () => 0;
-  const words = [...profile.damage.keys(), profile.kind, ...profile.weapons.map((w) => w.replace(/^(One|Two) Hand /, ""))]
-    .filter(Boolean)
-    .map((w) => w.toLowerCase());
-  return (n) => {
-    const text = (n.st ?? []).join(" ").toLowerCase();
-    return words.some((w) => text.includes(w)) ? 1 : 0;
-  };
+  const w = wantsOf(profile);
+  return (n) => (n.st ?? []).reduce((s, l) => s + statWeight(templateOf(l).template, [], w), 0) / 3;
+}
+
+/** Damage detours while leveling, refunded once the final tree's path is in place. */
+const LEVELING: Leveling = { refundLevel: 30, maxDetours: 12, reach: 3 };
+const DETOURS_KEY = "exile-assistant.tree-detours";
+let refundAt: number | null = null;
+let refundLevel: number | null = null;
+let detourIds = new Set<number>();
+
+export function detoursOn(): boolean {
+  return localStorage.getItem(DETOURS_KEY) !== "off";
+}
+
+export function setDetours(on: boolean) {
+  localStorage.setItem(DETOURS_KEY, on ? "on" : "off");
 }
 
 export function setTreePlan(p: Planner | null, profile: Profile | null) {
   order = [];
   asc = [];
+  refundAt = null;
+  refundLevel = null;
+  detourIds = new Set();
+  tree = forClass(fullTree, p?.class || null);
   targetIds = new Set(p?.tree.map((t) => t.id) ?? []);
   start = p ? startFor(tree, p.class || null, p.ascendancy, targetIds) : null;
   if (!p || start == null) return;
-  order = orderPoints(tree, start, p.tree, weightFor(profile));
+  // A Build Planner file that gives levels to its nodes already plans the leveling.
+  const planned = p.tree.some((t) => t.from != null);
+  order = orderPoints(tree, start, p.tree, weightFor(profile), detoursOn() && !planned ? LEVELING : undefined);
+  detourIds = new Set(order.filter((o) => o.detour).map((o) => o.id));
+  refundAt = refundPoint(tree, start, order, pointsAt(LEVELING.refundLevel - 1));
+  if (refundAt != null) {
+    let lv = 1;
+    while (lv < 100 && pointsAt(lv) < refundAt) lv++;
+    refundLevel = lv;
+  }
   asc = orderAscendancy(tree, p.tree);
 }
 
@@ -54,9 +83,10 @@ function el(tag: string, cls: string | null, text: string): HTMLElement {
 const KIND_LABEL: Record<string, string> = { keystone: "Keystone", notable: "Notable", jewel: "Jewel socket", attribute: "Attribute" };
 
 function pointItem(p: OrderedPoint): HTMLElement {
-  const li = el("li", `pt ${p.node.k}`, `${p.index}. ${p.node.n}`);
+  const li = el("li", `pt ${p.node.k}${p.detour ? " detour" : ""}`, `${p.index}. ${p.node.n}`);
   const stat = p.node.st?.[0];
   if (KIND_LABEL[p.node.k] && p.node.k !== "attribute") li.append(el("span", "kind", ` ${KIND_LABEL[p.node.k]}`));
+  if (p.detour) li.append(el("span", "kind lev", ` leveling · refund at ${refundLevel}`));
   if (stat && p.node.k !== "attribute") li.append(el("div", "stat", stat));
   li.title = (p.node.st ?? []).join("\n");
   return li;
@@ -77,15 +107,16 @@ function svgEl(tag: string, attrs: Record<string, string | number>): SVGElement 
  */
 function miniMap(have: Set<number>, next: OrderedPoint[]): SVGSVGElement {
   const nextIds = new Set(next.map((p) => p.id));
-  const build = [...targetIds].filter((id) => tree.nodes[id] && !tree.nodes[id].a);
+  const build = [...targetIds, ...detourIds].filter((id) => tree.nodes[id] && !tree.nodes[id].a);
   if (start != null) build.push(start);
   const state = (id: number) =>
-    id === start || have.has(id) ? "have" : nextIds.has(id) ? "next" : targetIds.has(id) ? "later" : "off";
+    id === start || have.has(id) ? "have" : nextIds.has(id) ? "next" : targetIds.has(id) ? "later" : detourIds.has(id) ? "detour" : "off";
 
   // Frame: the next points and the node each one attaches to; or the whole build.
   let focus: number[];
   if (zoomed && next.length) {
-    focus = next.map((p) => p.id);
+    // The next three points and where they attach: enough to find them in game.
+    focus = next.slice(0, 3).map((p) => p.id);
     const first = tree.nodes[next[0].id];
     const anchor = first.c.find((nb) => have.has(nb) || nb === start);
     if (anchor != null) focus.push(anchor);
@@ -121,13 +152,24 @@ function miniMap(have: Set<number>, next: OrderedPoint[]): SVGSVGElement {
       const b = tree.nodes[nb];
       const s1 = state(id);
       const s2 = state(nb);
-      const cls = s1 === "have" && s2 === "have" ? "have" : s1 !== "later" && s1 !== "off" && s2 !== "later" && s2 !== "off" ? "next" : targetIds.has(id) && targetIds.has(nb) ? "later" : "off";
-      lines.append(svgEl("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: cls, "stroke-width": r * (cls === "off" ? 0.3 : 0.55) }));
+      const live = (x: string) => x === "have" || x === "next";
+      const planned = (x: number) => targetIds.has(x) || detourIds.has(x) || x === start;
+      const cls = s1 === "have" && s2 === "have" ? "have" : live(s1) && live(s2) ? "next" : planned(id) && planned(nb) ? (detourIds.has(id) || detourIds.has(nb) ? "detour" : "later") : "off";
+      const width = r * (cls === "off" ? 0.3 : 0.55);
+      const center = a.g != null && a.g === b.g && a.r && a.r === b.r ? tree.groups?.[String(a.g)] : undefined;
+      if (center) {
+        // Same orbit: the game draws the link along the circle.
+        const cross = (a.x - center[0]) * (b.y - center[1]) - (a.y - center[1]) * (b.x - center[0]);
+        const d = `M ${a.x} ${a.y} A ${a.r} ${a.r} 0 0 ${cross > 0 ? 1 : 0} ${b.x} ${b.y}`;
+        lines.append(svgEl("path", { d, class: cls, fill: "none", "stroke-width": width }));
+      } else {
+        lines.append(svgEl("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: cls, "stroke-width": width }));
+      }
     }
   }
   svg.append(lines);
 
-  const order = (id: number) => ["off", "later", "have", "next"].indexOf(state(id));
+  const order = (id: number) => ["off", "detour", "later", "have", "next"].indexOf(state(id));
   for (const id of [...shown].sort((x, y) => order(x) - order(y))) {
     const n = tree.nodes[id];
     const big = n.k === "notable" || n.k === "keystone" || n.k === "jewel" || n.k === "start";
@@ -168,7 +210,7 @@ let lastLevel = 1;
 /** Stat lines of the main-tree points you should have at this level. */
 export function allocatedStats(level: number): string[] {
   if (!order.length) return [];
-  return progressAt(order, level).allocated.flatMap((p) => p.node.st ?? []);
+  return progressAt(order, level, 5, refundAt).allocated.flatMap((p) => p.node.st ?? []);
 }
 
 export function renderTree(level: number) {
@@ -182,12 +224,23 @@ export function renderTree(level: number) {
     $("tree-map").replaceChildren();
     return;
   }
-  const pr = progressAt(order, level);
+  const pr = progressAt(order, level, 5, refundAt);
+  const total = order.length - detourIds.size;
   $("tree-title").textContent = `Passive tree · level ${level}`;
   const goal = pr.next[0] ? tree.nodes[pr.next[0].goal] : null;
-  $("tree-summary").textContent = pr.done
-    ? `All ${order.length} points of the build are placed.`
-    : `${pr.points} points by now (${pr.allocated.length} of ${order.length}).` + (goal ? ` Heading for ${goal.n}.` : "");
+  const refunded = refundAt != null && pr.points >= refundAt;
+  let note = "";
+  if (detourIds.size && refundLevel != null) {
+    note = refunded
+      ? level < refundLevel + 5
+        ? ` Refund the ${detourIds.size} leveling nodes now: your final path is in place.`
+        : ""
+      : ` Includes ${detourIds.size} damage nodes for leveling (purple): refund them at level ${refundLevel}.`;
+  }
+  $("tree-summary").textContent =
+    (pr.done
+      ? `All ${total} points of the build are placed.`
+      : `${pr.points} points by now.` + (goal ? ` Heading for ${goal.n}.` : "")) + note;
   list.replaceChildren(...pr.next.map(pointItem));
   const ascNotables = asc.filter((p) => p.node.k === "notable").map((p) => p.node.n);
   $("tree-asc").textContent = ascNotables.length ? `Ascendancy: ${ascNotables.join(" → ")}` : "";
