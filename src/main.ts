@@ -1,11 +1,16 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import act1 from "../data/campaign/act1.json";
+import act2 from "../data/campaign/act2.json";
+import act3 from "../data/campaign/act3.json";
+import act4 from "../data/campaign/act4.json";
+import act5 from "../data/campaign/act5.json";
+import act6 from "../data/campaign/act6.json";
 import areas from "../data/campaign/areas.json";
 import { initPlanner, renderPlanner, switchView } from "./planner-ui";
-import { levelAdvice, nextStep, stepIndexFor, type ActGuide, type GameState } from "./guide";
+import { levelAdvice, locate, nextStep, type ActGuide, type GameState } from "./guide";
 
-const guides: ActGuide[] = [act1 as ActGuide];
+const guides = [act1, act2, act3, act4, act5, act6] as ActGuide[];
 const areaById = new Map((areas as { id: string; name: string; act: number }[]).map((a) => [a.id, a]));
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -22,21 +27,23 @@ function list(el: HTMLElement, items: string[]) {
 
 function render(s: GameState) {
   const area = s.area_id ? areaById.get(s.area_id) : undefined;
-  const guide = guides.find((g) => stepIndexFor(g, s.area_id) >= 0);
-  const idx = guide ? stepIndexFor(guide, s.area_id) : -1;
-  const step = guide && idx >= 0 ? guide.steps[idx] : undefined;
+  const found = locate(guides, s);
+  const guide = found?.guide;
+  const idx = found?.index ?? -1;
+  const step = found?.step;
+  const act = guide?.act ?? area?.act;
 
-  $("act").textContent = area ? `Act ${area.act}` : s.area_id ?? "Waiting for the game…";
-  $("zone").textContent = step?.title ?? s.area_name ?? area?.name ?? "—";
+  $("act").textContent = act != null ? `Act ${act}` : s.area_id ?? "Waiting for the game…";
+  $("zone").textContent = (step?.title ?? s.area_name ?? area?.name ?? "—") + (step?.flexible ? " · any order" : "");
 
   const lv = $("level");
-  if (s.level != null && s.area_level != null) {
+  if (s.level != null && s.area_level != null && !step?.town) {
     const a = levelAdvice(s.level, s.area_level, step?.boss);
     lv.className = `level ${a.verdict}`;
     lv.textContent = `Level ${s.level} · area ${s.area_level} · target ${a.target[0]}–${a.target[1]}. ${a.text}`;
   } else {
     lv.className = "level";
-    lv.textContent = s.area_level != null ? `Area level ${s.area_level}` : "";
+    lv.textContent = step?.town ? (s.level != null ? `Level ${s.level} · town` : "") : s.area_level != null ? `Area level ${s.area_level}` : "";
   }
 
   list($("objectives"), step?.objectives ?? []);

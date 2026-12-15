@@ -1,0 +1,175 @@
+{
+  "act": 3,
+  "game_version": "1.0",
+  "status": "draft: order and objectives to verify on a 1.0 run",
+  "steps": [
+    {
+      "area": "G3_1",
+      "title": "Sandswept Marsh",
+      "objectives": [
+        "Find the way into the jungle"
+      ]
+    },
+    {
+      "area": "G3_town",
+      "title": "Ziggurat Encampment",
+      "objectives": [
+        "Talk to the NPCs"
+      ],
+      "town": true
+    },
+    {
+      "area": "G3_3",
+      "title": "Jungle Ruins",
+      "objectives": [
+        "Kill Mighty Silverfist"
+      ],
+      "rewards": [
+        {
+          "text": "2 passive skill points (Silverfist)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "area": "G3_4",
+      "title": "The Venom Crypts",
+      "objectives": [
+        "Get the Corpse-snake Venom for Servi"
+      ]
+    },
+    {
+      "area": "G3_2_1",
+      "title": "Infested Barrens",
+      "objectives": [
+        "Find Chimeral Wetlands and The Matlan Waterways"
+      ]
+    },
+    {
+      "area": "G3_5",
+      "title": "Chimeral Wetlands",
+      "objectives": [
+        "Kill Xyclucian, the Chimera"
+      ]
+    },
+    {
+      "area": "G3_6_1",
+      "title": "Jiquani's Machinarium",
+      "objectives": [
+        "Kill Blackjaw, the Remnant"
+      ],
+      "rewards": [
+        {
+          "text": "+10% fire resistance (Blackjaw)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "area": "G3_6_2",
+      "title": "Jiquani's Sanctum",
+      "objectives": [
+        "Kill Zicoatl, Warden of the Core"
+      ]
+    },
+    {
+      "area": "G3_10_Airlock",
+      "alt_areas": [
+        "G3_10"
+      ],
+      "title": "The Temple of Chaos",
+      "objectives": [
+        "Use the Chimeral Inscribed Ultimatum and complete the trial"
+      ],
+      "rewards": [
+        {
+          "text": "Ascendancy points (Trial of Chaos)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "area": "G3_7",
+      "title": "The Azak Bog",
+      "objectives": [
+        "Kill Ignagduk, the Bog Witch"
+      ],
+      "rewards": [
+        {
+          "text": "Gemrot Skull: +30 Spirit",
+          "required": true
+        }
+      ]
+    },
+    {
+      "area": "G3_2_2",
+      "title": "The Matlan Waterways",
+      "objectives": [
+        "Open the waterways to The Drowned City"
+      ]
+    },
+    {
+      "area": "G3_8",
+      "title": "The Drowned City",
+      "objectives": [
+        "Find The Molten Vault and Apex of Filth"
+      ]
+    },
+    {
+      "area": "G3_9",
+      "title": "The Molten Vault",
+      "objectives": [
+        "Kill Mektul, the Forgemaster"
+      ]
+    },
+    {
+      "area": "G3_11",
+      "title": "Apex of Filth",
+      "objectives": [
+        "Kill The Queen of Filth"
+      ]
+    },
+    {
+      "area": "G3_12",
+      "title": "Temple of Kopec",
+      "objectives": [
+        "Kill Ketzuli, High Priest of the Sun"
+      ]
+    },
+    {
+      "area": "G3_14",
+      "title": "Utzaal",
+      "objectives": [
+        "Kill Viper Napuatzi"
+      ]
+    },
+    {
+      "title": "Foreboding Village",
+      "objectives": [
+        "Kill Lythara, the Wayward Spear"
+      ],
+      "optional": true
+    },
+    {
+      "area": "G3_16",
+      "title": "Aggorat",
+      "objectives": [
+        "Place the Sacrificial Heart on the altar"
+      ],
+      "rewards": [
+        {
+          "text": "2 passive skill points (Aggorat altar)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "area": "G3_17",
+      "title": "The Black Chambers",
+      "objectives": [
+        "Kill Doryani, Royal Thaumaturge"
+      ],
+      "boss": true
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "act": 5,
+  "game_version": "1.0",
+  "status": "draft: zone ids not yet seen in a log; matched by zone name. Order and objectives to verify on a 1.0 run",
+  "steps": [
+    {
+      "title": "Oriath Harbour",
+      "objectives": [
+        "Kill Odyg, the Watch Sergeant"
+      ]
+    },
+    {
+      "title": "The Hideaway",
+      "objectives": [
+        "Talk to the NPCs",
+        "Quest Restoring the Supply (Elwynian and the well): Mysterious Vial",
+        "Quest Dear Veronica: summon Cedrus"
+      ],
+      "rewards": [
+        {
+          "text": "Mysterious Vial: 5% increased maximum life",
+          "required": true
+        },
+        {
+          "text": "2 passive skill points (Dear Veronica)",
+          "required": true
+        }
+      ],
+      "town": true
+    },
+    {
+      "title": "Slums of Theopolis",
+      "objectives": [
+        "Kill Ursea, Matron of the Slumborn"
+      ]
+    },
+    {
+      "title": "The Cisterns",
+      "objectives": [
+        "Kill The Vermin Lord"
+      ]
+    },
+    {
+      "title": "Plaza of Patrons",
+      "objectives": [
+        "Kill The Profane Colossus"
+      ]
+    },
+    {
+      "title": "The Grand Arena",
+      "objectives": [
+        "Kill Thrax, Cyclops of Trarthus"
+      ]
+    },
+    {
+      "title": "Eternal Pantheon",
+      "objectives": [
+        "Kill Phanos, Last Disciple of Auria"
+      ]
+    },
+    {
+      "title": "The Hallowed Tombs",
+      "objectives": [
+        "Kill Caelus, Blighted Knight"
+      ]
+    },
+    {
+      "title": "Gardens of Cecilia",
+      "objectives": [
+        "Head on to the estates"
+      ]
+    },
+    {
+      "title": "Fallen Estates",
+      "objectives": [
+        "Find the Blighted Crypt and the Estate of the High Templar"
+      ]
+    },
+    {
+      "title": "Blighted Crypt",
+      "objectives": [
+        "Kill the Heart of the Blight (quest The Blighted)"
+      ],
+      "rewards": [
+        {
+          "text": "Gemcrust Skull: +40 Spirit, plus a level 14 gem",
+          "required": true
+        }
+      ]
+    },
+    {
+      "title": "Estate of the High Templar",
+      "objectives": [
+        "Kill Siro, the Tortured Beast"
+      ]
+    },
+    {
+      "title": "The Undercroft",
+      "objectives": [
+        "Kill the Black Strider"
+      ]
+    },
+    {
+      "title": "Den of Pleasure",
+      "objectives": [
+        "Kill Armando, the Showman (quest Pleasure and Pain)"
+      ],
+      "rewards": [
+        {
+          "text": "2 passive skill points (Pleasure and Pain)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "title": "Cradle of the Nine",
+      "objectives": [
+        "Kill Paulius, Protector of the Nine"
+      ]
+    },
+    {
+      "title": "The Procession Hall",
+      "objectives": [
+        "Kill Nero, Pontifex of Utopia"
+      ]
+    },
+    {
+      "title": "Noble Terraces",
+      "objectives": [
+        "Kill Magnus, Gavel of the Saviour"
+      ]
+    },
+    {
+      "title": "Square of the Saviour",
+      "objectives": [
+        "Kill Lumerius, the Saviour"
+      ],
+      "boss": true
+    }
+  ]
+}

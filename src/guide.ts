@@ -6,12 +6,19 @@ export interface Reward {
 }
 
 export interface Step {
-  area: string;
+  /** Id interno del área (`G2_4_1`). Sin él, la zona se reconoce por su nombre (`title`). */
+  area?: string;
+  /** Otros ids que cuentan como la misma zona (variantes de un mismo mapa). */
+  alt_areas?: string[];
   title: string;
   objectives: string[];
   rewards?: Reward[];
   optional?: boolean;
   boss?: boolean;
+  /** Ciudad: no se da consejo de nivel. */
+  town?: boolean;
+  /** Se puede hacer en cualquier orden con los pasos flexibles vecinos. */
+  flexible?: boolean;
 }
 
 export interface ActGuide {
@@ -55,7 +62,35 @@ export function levelAdvice(charLevel: number, areaLevel: number, boss = false):
 /** Índice del paso de la zona actual, o -1 si la zona no está en la guía. */
 export function stepIndexFor(guide: ActGuide, areaId: string | null): number {
   if (!areaId) return -1;
-  return guide.steps.findIndex((s) => s.area === areaId);
+  return guide.steps.findIndex((s) => s.area === areaId || (s.alt_areas ?? []).includes(areaId));
+}
+
+/** Índice del paso cuyo nombre coincide con la zona (para áreas sin id conocido). */
+export function stepIndexByName(guide: ActGuide, areaName: string | null): number {
+  if (!areaName) return -1;
+  const n = areaName.trim().toLowerCase();
+  return guide.steps.findIndex((s) => s.title.toLowerCase() === n);
+}
+
+export interface Located {
+  guide: ActGuide;
+  index: number;
+  step: Step;
+}
+
+/**
+ * Busca la zona actual en todas las guías: primero por id interno y, si no
+ * aparece, por el nombre que da la línea `[SCENE] Set Source`.
+ */
+export function locate(guides: ActGuide[], state: Pick<GameState, "area_id" | "area_name">): Located | null {
+  for (const by of [(g: ActGuide) => stepIndexFor(g, state.area_id), (g: ActGuide) => stepIndexByName(g, state.area_name)]) {
+    for (const guide of guides) {
+      const index = by(guide);
+      const step = guide.steps.at(index);
+      if (index >= 0 && step) return { guide, index, step };
+    }
+  }
+  return null;
 }
 
 /** Siguiente paso no opcional tras `index`, o null si es el último. */
