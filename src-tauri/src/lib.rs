@@ -39,6 +39,17 @@ async fn import_build(input: String) -> Result<pob::Build, String> {
         .map_err(|e| e.to_string())?
 }
 
+/// Build Planner files found in the game's Documents folder.
+#[tauri::command]
+fn list_build_files(app: tauri::AppHandle) -> Vec<planner::BuildFileEntry> {
+    planner::list_build_files(&app)
+}
+
+#[tauri::command]
+fn read_build_file(app: tauri::AppHandle, name: String) -> Result<String, String> {
+    planner::read_build_file(&app, &name)
+}
+
 #[tauri::command]
 fn quit(app: tauri::AppHandle) {
     app.exit(0);
@@ -122,7 +133,7 @@ pub fn run() {
             updates::check(app.handle().clone(), false);
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_state, get_log_path, import_build, quit, install_update])
+        .invoke_handler(tauri::generate_handler![get_state, get_log_path, import_build, list_build_files, read_build_file, quit, install_update])
         .run(tauri::generate_context!())
         .expect("failed to start ExileAssistant");
 }
