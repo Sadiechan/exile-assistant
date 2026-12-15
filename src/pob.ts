@@ -38,6 +38,8 @@ export interface PobCharacter {
   /** Where you are (act null in the endgame): PoB counts quest rewards up to here. */
   act: number | null;
   areaLevel: number;
+  /** Other PoB config options, by PoB's name. */
+  config?: Record<string, number | string | boolean>;
 }
 
 export interface PobCompare {

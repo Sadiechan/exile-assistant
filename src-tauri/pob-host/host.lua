@@ -80,6 +80,8 @@ function ea_setup(json)
 	useSkills(setupSkills)
 	build.configTab.input.enemyIsBoss = setupBoss
 	if c.resPenalty then build.configTab.input.resistancePenalty = c.resPenalty end
+	-- Any other PoB config option, by its name (purpleFlameStacks = 5...).
+	for k, v in pairs(c.config or {}) do build.configTab.input[k] = v end
 	if c.areaLevel then
 		-- PoB counts every quest reward by default: only those you have reached count here.
 		local act = c.act ~= dkjson.null and c.act or nil

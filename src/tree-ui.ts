@@ -262,8 +262,76 @@ export function allocatedStats(level: number): string[] {
  * guides do each trial (Act 2, Act 3, late campaign, early maps).
  */
 export function ascendancyPointsAt(level: number): number {
+  return ascPointsSet() ?? autoAscPoints(level);
+}
+
+function autoAscPoints(level: number): number {
   return 2 * [22, 35, 50, 65].filter((l) => level >= l).length;
 }
+
+/** Ascendancy points you told the overlay you have (trials done early, or bought), or null to estimate. */
+const ASC_KEY = "exile-assistant.asc-points";
+function ascPointsSet(): number | null {
+  const v = localStorage.getItem(ASC_KEY);
+  return v == null || v === "auto" ? null : Number(v);
+}
+
+/** Purple Flames of Chayula you usually carry (Waking Dream): PoB counts their Chaos damage. */
+const FLAMES_KEY = "exile-assistant.purple-flames";
+export function purpleFlames(): number {
+  return Number(localStorage.getItem(FLAMES_KEY) ?? 5);
+}
+
+function select(title: string, options: [string, string][], value: string, onChange: (v: string) => void): HTMLSelectElement {
+  const sel = document.createElement("select");
+  sel.className = "mini";
+  sel.title = title;
+  for (const [v, label] of options) {
+    const o = document.createElement("option");
+    o.value = v;
+    o.textContent = label;
+    sel.append(o);
+  }
+  sel.value = value;
+  sel.addEventListener("change", () => {
+    onChange(sel.value);
+    renderTree(lastLevel);
+    for (const f of treeListeners) f();
+  });
+  return sel;
+}
+
+/** The Ascendancy line: its notables in order, how many points you have, and Chayula's flames. */
+function ascLine(level: number): (string | HTMLElement)[] {
+  const notables = asc.filter((p) => p.node.k === "notable").map((p) => p.node.n);
+  if (!notables.length) return [];
+  const pts = ascendancyPointsAt(level);
+  const parts: (string | HTMLElement)[] = [`Ascendancy: ${notables.join(" → ")} · `];
+  const counts: [string, string][] = [0, 2, 4, 6, 8].map((n) => [String(n), String(n)]);
+  parts.push(
+    select(
+      "Ascendancy points you have. Auto counts 2 per trial at the usual levels (22, 35, 50, 65).",
+      [["auto", `auto (${autoAscPoints(level)})`], ...counts],
+      ascPointsSet() == null ? "auto" : String(pts),
+      (v) => localStorage.setItem(ASC_KEY, v),
+    ),
+    " points",
+  );
+  if (asc.slice(0, pts).some((p) => p.node.n === "Waking Dream")) {
+    parts.push(
+      " · ",
+      select(
+        "Purple Flames of Chayula you usually have on you (Waking Dream). Each one adds Chaos damage in PoB's numbers.",
+        [0, 3, 5, 10].map((n) => [String(n), String(n)]),
+        String(purpleFlames()),
+        (v) => localStorage.setItem(FLAMES_KEY, v),
+      ),
+      " purple flames",
+    );
+  }
+  return parts;
+}
+
 
 /** Node ids you should have allocated at this level (main tree and Ascendancy), for PoB. */
 export function allocatedIds(level: number): number[] {
@@ -313,7 +381,6 @@ export function renderTree(level: number) {
     sum.append(" ", undo);
   }
   list.replaceChildren(...pr.next.map(pointItem));
-  const ascNotables = asc.filter((p) => p.node.k === "notable").map((p) => p.node.n);
-  $("tree-asc").textContent = ascNotables.length ? `Ascendancy: ${ascNotables.join(" → ")}` : "";
+  $("tree-asc").replaceChildren(...ascLine(level));
   $("tree-map").replaceChildren(miniMap(new Set(pr.allocated.map((p) => p.id)), pr.next));
 }
