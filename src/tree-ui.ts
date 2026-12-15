@@ -29,9 +29,9 @@ let targetIds = new Set<number>();
 let start: number | null = null;
 
 /** How much a node's stats help the build, using the same weights as the Gear tab. */
-function weightFor(profile: Profile | null): (n: TreeNode) => number {
+function weightFor(profile: Profile | null, skillTags?: string[]): (n: TreeNode) => number {
   if (!profile) return () => 0;
-  const w = wantsOf(profile);
+  const w = wantsOf(profile, skillTags);
   return (n) => (n.st ?? []).reduce((s, l) => s + statWeight(templateOf(l).template, [], w), 0) / 3;
 }
 
@@ -50,7 +50,11 @@ export function setDetours(on: boolean) {
   localStorage.setItem(DETOURS_KEY, on ? "on" : "off");
 }
 
-export function setTreePlan(p: Planner | null, profile: Profile | null) {
+/**
+ * `levelingTags`: tags of the skill you level with (Falling Thunder: lightning,
+ * slam...), so damage detours scale that skill rather than the final one.
+ */
+export function setTreePlan(p: Planner | null, profile: Profile | null, levelingTags?: string[]) {
   order = [];
   asc = [];
   refundAt = null;
@@ -62,7 +66,7 @@ export function setTreePlan(p: Planner | null, profile: Profile | null) {
   if (!p || start == null) return;
   // A Build Planner file that gives levels to its nodes already plans the leveling.
   const planned = p.tree.some((t) => t.from != null);
-  order = orderPoints(tree, start, p.tree, weightFor(profile), detoursOn() && !planned ? LEVELING : undefined);
+  order = orderPoints(tree, start, p.tree, weightFor(profile, levelingTags), detoursOn() && !planned ? LEVELING : undefined);
   detourIds = new Set(order.filter((o) => o.detour).map((o) => o.id));
   refundAt = refundPoint(tree, start, order, pointsAt(LEVELING.refundLevel - 1));
   if (refundAt != null) {

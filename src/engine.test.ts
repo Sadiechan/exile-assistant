@@ -53,12 +53,39 @@ describe("Teyo's Monk without a guide", () => {
     expect(prof.finalGroups.get("Ethereal Knives")).toEqual(new Set(["Rapid Attacks II", "Living Lightning II", "Ricochet II", "Fork"]));
   });
 
-  it("levels with a final skill as soon as one is available", () => {
+  it("levels with what guides and PoB rate, not a final skill that hits softly", () => {
     const r = recommend(1, prof, db, sk);
-    expect(r.mains[0].name).toBe("Ethereal Knives");
-    expect(r.mains[0].reasons).toContain("in your final build");
+    expect(r.mains[0].name).not.toBe("Ethereal Knives");
     expect(r.mains.length).toBeGreaterThan(1);
-    expect(r.supports).toHaveLength(2);
+    expect(r.supports.length).toBeLessThanOrEqual(2);
+    // Monk guides level with a Quarterstaff; the build's final skills use daggers.
+    expect(prof.levelingWeapon).toBe("Quarterstaff");
+    expect(r.final?.name).toBe("Whirling Blades");
+    expect(r.final?.ready).toBe(false);
+  });
+
+  it("explains each pick", () => {
+    const r = recommend(20, prof, db, sk);
+    for (const p of r.mains) expect(p.reasons.length).toBeGreaterThan(0);
+    expect(r.mains[0].reasons.join(" ")).toMatch(/guides|PoB|damage per hit/);
+  });
+
+  it("keeps a final skill that hits softly with leveling gear behind, and says why", () => {
+    const r = recommend(65, prof, db, sk);
+    expect(r.final?.ready).toBe(false);
+    expect(r.final?.why).toMatch(/hits \d+% as hard as/);
+  });
+
+  it("listens to your own feel ratings", () => {
+    const before = recommend(20, prof, db, sk).mains[0].name;
+    const after = recommend(20, prof, db, sk, { [before]: -1 }).mains[0].name;
+    expect(after).not.toBe(before);
+  });
+
+  it("pairs the main skill with what sets it up", () => {
+    const r = recommend(20, prof, db, sk);
+    if (r.mains[0].name === "Falling Thunder") expect(r.setup.map((x) => x.name)).toContain("Killing Palm");
+    expect(r.spirit.map((x) => x.name)).toContain("Herald of Ice");
   });
 
   it("only recommends what you can get at that level", () => {
@@ -68,15 +95,14 @@ describe("Teyo's Monk without a guide", () => {
     }
   });
 
-  it("moves to the final supports once they unlock", () => {
-    const r = recommend(45, prof, db, sk);
-    expect(r.supports.map((s) => s.name)).toEqual(expect.arrayContaining(["Rapid Attacks II", "Ricochet II", "Fork"]));
-  });
-
   it("never pairs a typed damage support with a skill that lacks that damage", () => {
-    const r = recommend(20, prof, db, sk);
-    expect(r.supports.map((s) => s.name)).not.toContain("Elemental Armament I");
-    expect(r.supports.map((s) => s.name)).not.toContain("Elemental Armament II");
+    for (const lv of [1, 20, 45]) {
+      const r = recommend(lv, prof, db, sk);
+      const tags = Object.values(db).find((g) => g.name === r.mains[0].name && !g.support)!.tags;
+      if (["fire", "cold", "lightning"].some((t) => tags.includes(t))) continue;
+      expect(r.supports.map((s) => s.name)).not.toContain("Elemental Armament I");
+      expect(r.supports.map((s) => s.name)).not.toContain("Elemental Armament II");
+    }
   });
 
   it("builds a leveling plan with a step at each change", () => {
@@ -91,10 +117,6 @@ describe("support fit", () => {
   const p = toPlanner(teyo as PobBuild, gems as GemDb);
   const prof = profileOf(p, gems as GemDb);
   const at = (lv: number) => recommend(lv, prof, gems as GemDb, skills as SkillDb).supports.map((s) => s.name);
-  it("uses the early tier of your final supports", () => {
-    expect(at(1)).toContain("Rapid Attacks I");
-    expect(at(45)).toContain("Rapid Attacks II");
-  });
   it("never puts a cooldown on the skill you clear with", () => {
     for (const lv of [1, 20, 40, 60]) expect(at(lv)).not.toContain("Hourglass");
   });
