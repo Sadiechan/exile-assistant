@@ -16,7 +16,7 @@ Solo lee el fichero de log. No lee la memoria del juego ni automatiza nada.
 1. Pon el juego en **Ventana sin bordes** (Windowed Fullscreen). En pantalla completa exclusiva el overlay no se ve.
 2. Abre ExileAssistant. Busca el `Client.txt` solo; si no lo encuentra, define la variable de entorno `EXILE_ASSISTANT_LOG` con la ruta.
 3. `Ctrl+Alt+E` alterna entre **modo juego** (los clics pasan al juego) y **modo edición** (puedes arrastrar el overlay desde la cabecera y cerrarlo con la ✕).
-4. `Ctrl+Alt+H` muestra u oculta el overlay. El icono de la bandeja del sistema tiene las mismas opciones, *Check for updates* y *Quit*.
+4. `Ctrl+Alt+O` muestra u oculta el overlay. El icono de la bandeja del sistema tiene las mismas opciones, *Check for updates* y *Quit*.
 
 ## Actualizaciones
 

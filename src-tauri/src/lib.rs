@@ -66,9 +66,16 @@ pub fn toggle_visible(app: &tauri::AppHandle) {
 pub fn run() {
     let shared = Arc::new(Shared::default());
     let toggle = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyE);
-    let hide = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyH);
+    let hide = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyO);
 
     tauri::Builder::default()
+        // Una sola copia: si ya hay una abierta, la mostramos en vez de abrir otra.
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            if let Some(win) = app.get_webview_window("main") {
+                let _ = win.show();
+                let _ = win.set_focus();
+            }
+        }))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
@@ -86,8 +93,13 @@ pub fn run() {
         )
         .manage(shared.clone())
         .setup(move |app| {
-            app.global_shortcut().register(toggle)?;
-            app.global_shortcut().register(hide)?;
+            // Si otro programa (o una copia antigua del overlay) ya usa el atajo,
+            // seguimos sin él en vez de cerrar la app al arrancar.
+            for sc in [toggle, hide] {
+                if let Err(e) = app.global_shortcut().register(sc) {
+                    eprintln!("no se pudo registrar el atajo {sc:?}: {e}");
+                }
+            }
             if let Some(win) = app.get_webview_window("main") {
                 // Arranca en modo juego: transparente a los clics.
                 win.set_ignore_cursor_events(true)?;
