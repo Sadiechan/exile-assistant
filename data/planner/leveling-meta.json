@@ -193,8 +193,9 @@
       ],
       "note": "main damage through Act 1 and beyond",
       "pairs": {
-        "Siphoning Strike": "a Power Charge every hit on a Shocked target: your charges on bosses",
-        "Killing Palm": "Power Charges from kills: fills them in packs, nothing on a boss until it dies"
+        "Siphoning Strike": "a Power Charge every hit on a Shocked target: your charges on bosses (level 23)",
+        "Bonestorm": "spell for bosses from level 15, no weapon needed: 1.5x the slam's boss damage, and its Impale makes your next attack hits stronger. It eats Power Charges: drop it once Siphoning Strike feeds Falling Thunder",
+        "Killing Palm": "Power Charges from kills; before level 15 it also out-damages the slam on bosses"
       }
     },
     "Killing Palm": {
