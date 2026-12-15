@@ -230,6 +230,9 @@ function isMainCandidate(g: GemInfo): boolean {
   // Guides level with some skills tagged as triggers (Viper Strike): trust them.
   const meta = META.skills[g.name];
   if (meta && meta.rating !== "setup") return true;
+  // A setup skill for given skills (Killing Palm's charges, Tempest Bell's
+  // combo) can't carry you alone, whatever its PoB number says.
+  if (meta?.for) return false;
   return !g.tags.some((t) => NOT_MAIN.includes(t));
 }
 
@@ -560,7 +563,9 @@ export function recommend(level: number, prof: Profile, gems: GemDb, skills: Ski
     p.score -= 90;
     p.reasons[ri] = `your final skill, but with leveling gear it hits ${Math.round(ratio * 100)}% as hard as ${bestMeta.name}: swap once its weapon, passives and Ascendancy are in place`;
   }
-  const mains = [...byName.values()].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name)).slice(0, 4);
+  // On a tie, what you rated higher goes first.
+  const mine = (n: string) => ratings[n] ?? 0;
+  const mains = [...byName.values()].sort((a, b) => b.score - a.score || mine(b.name) - mine(a.name) || a.name.localeCompare(b.name)).slice(0, 4);
 
   let weapon: Recommendation["weapon"];
   let final: Recommendation["final"];
