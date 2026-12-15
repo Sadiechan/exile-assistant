@@ -1,4 +1,6 @@
 mod planner;
+mod tray;
+mod updates;
 mod watcher;
 
 use std::path::PathBuf;
@@ -37,8 +39,18 @@ async fn import_build(input: String) -> Result<pob::Build, String> {
         .map_err(|e| e.to_string())?
 }
 
+#[tauri::command]
+fn quit(app: tauri::AppHandle) {
+    app.exit(0);
+}
+
+#[tauri::command]
+fn install_update(app: tauri::AppHandle) {
+    updates::check(app, true);
+}
+
 /// Alterna entre modo juego (los clics pasan al juego) y modo edición.
-fn toggle_interactive(app: &tauri::AppHandle) {
+pub fn toggle_interactive(app: &tauri::AppHandle) {
     let shared = app.state::<Arc<Shared>>();
     let mut interactive = shared.interactive.lock().unwrap();
     *interactive = !*interactive;
@@ -48,15 +60,27 @@ fn toggle_interactive(app: &tauri::AppHandle) {
     let _ = app.emit("interactive-changed", *interactive);
 }
 
+/// Muestra u oculta el overlay.
+pub fn toggle_visible(app: &tauri::AppHandle) {
+    if let Some(win) = app.get_webview_window("main") {
+        if win.is_visible().unwrap_or(true) {
+            let _ = win.hide();
+        } else {
+            let _ = win.show();
+        }
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let shared = Arc::new(Shared::default());
-    // Atajo por defecto: Ctrl+Alt+E. Se hará configurable en los ajustes.
     let toggle = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyE);
     // Ctrl+Alt+B switches between the campaign guide and the build planner.
     let switch_view = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyB);
+    let hide = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyH);
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(move |app, sc, ev| {
@@ -67,6 +91,8 @@ pub fn run() {
                         toggle_interactive(app);
                     } else if sc == &switch_view {
                         let _ = app.emit("switch-view", ());
+                    } else if sc == &hide {
+                        toggle_visible(app);
                     }
                 })
                 .build(),
@@ -75,14 +101,17 @@ pub fn run() {
         .setup(move |app| {
             app.global_shortcut().register(toggle)?;
             app.global_shortcut().register(switch_view)?;
+            app.global_shortcut().register(hide)?;
             if let Some(win) = app.get_webview_window("main") {
                 // Arranca en modo juego: transparente a los clics.
                 win.set_ignore_cursor_events(true)?;
             }
+            tray::build(app.handle())?;
             watcher::spawn(app.handle().clone(), shared.clone());
+            updates::check(app.handle().clone(), false);
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_state, get_log_path, import_build])
+        .invoke_handler(tauri::generate_handler![get_state, get_log_path, import_build, quit, install_update])
         .run(tauri::generate_context!())
         .expect("failed to start ExileAssistant");
 }

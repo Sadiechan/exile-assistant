@@ -17,8 +17,13 @@ Solo lee el fichero de log. No lee la memoria del juego ni automatiza nada.
 
 1. Pon el juego en **Ventana sin bordes** (Windowed Fullscreen). En pantalla completa exclusiva el overlay no se ve.
 2. Abre ExileAssistant. Busca el `Client.txt` solo; si no lo encuentra, define la variable de entorno `EXILE_ASSISTANT_LOG` con la ruta.
-3. `Ctrl+Alt+B` cambia entre la guía (Guide) y el planner (Build). En modo edición puedes pegar un código o enlace de PoB en Build.
-4. `Ctrl+Alt+E` alterna entre **modo juego** (los clics pasan al juego) y **modo edición** (puedes arrastrar el overlay desde la cabecera).
+3. `Ctrl+Alt+E` alterna entre **modo juego** (los clics pasan al juego) y **modo edición** (puedes arrastrar el overlay desde la cabecera y cerrarlo con la ✕).
+4. `Ctrl+Alt+H` muestra u oculta el overlay. El icono de la bandeja del sistema tiene las mismas opciones, *Check for updates* y *Quit*.
+5. `Ctrl+Alt+B` cambia entre la guía (*Guide*) y el planner (*Build*). En modo edición puedes pegar un código o enlace de Path of Building en *Build*.
+
+## Actualizaciones
+
+La app busca una versión nueva al arrancar y desde *Check for updates* en la bandeja; si la hay, la descarga, la instala y se reinicia. Para publicar una versión: sube `version` en `src-tauri/tauri.conf.json` y `package.json`, haz commit y empuja una etiqueta `vX.Y.Z`. El workflow *Release* firma el instalador con el secreto `TAURI_SIGNING_PRIVATE_KEY` y publica `latest.json` en GitHub Releases.
 
 El instalador de Windows se genera en cada push: pestaña *Actions* → última ejecución → artefacto `ExileAssistant-windows`.
 

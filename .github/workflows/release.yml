@@ -1,0 +1,37 @@
+name: Release
+
+# Publica una versión: sube la versión en src-tauri/tauri.conf.json y
+# package.json, haz commit y empuja una etiqueta vX.Y.Z.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci
+      - run: npm test
+      - run: cargo test --workspace
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: ExileAssistant ${{ github.ref_name }}
+          releaseBody: Download the -setup.exe below. Installed copies update themselves from the tray menu.
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true
