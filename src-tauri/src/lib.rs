@@ -74,6 +74,15 @@ async fn pob_compare(app: tauri::AppHandle, slot: String, raw: String) -> Result
         .map_err(|e| e.to_string())?
 }
 
+/// Path of Building's clear and boss DPS for each skill on your character.
+#[tauri::command]
+async fn pob_rate(app: tauri::AppHandle, skills: Vec<String>) -> Result<serde_json::Value, String> {
+    let dir = pob_dir(&app)?;
+    tauri::async_runtime::spawn_blocking(move || app.state::<pob_engine::Pob>().rate(&dir, &skills))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 fn quit(app: tauri::AppHandle) {
     app.exit(0);
@@ -159,7 +168,7 @@ pub fn run() {
             updates::check(app.handle().clone(), false);
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_state, get_log_path, import_build, list_build_files, read_build_file, pob_setup, pob_compare, quit, install_update])
+        .invoke_handler(tauri::generate_handler![get_state, get_log_path, import_build, list_build_files, read_build_file, pob_setup, pob_compare, pob_rate, quit, install_update])
         .run(tauri::generate_context!())
         .expect("failed to start ExileAssistant");
 }

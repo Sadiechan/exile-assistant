@@ -7,7 +7,10 @@ import areas from "../data/campaign/areas.json";
 import skills from "../data/skills.json";
 import treeJson from "../data/tree.json";
 import { buildFileToPlanner, parseBuildFile } from "./buildfile";
-import { levelingPlan, profileOf, simBase, type PlanStep, type Profile, type Ratings, type SkillDb } from "./engine";
+import { levelingPlan, profileOf, simBase, simOf, socketsAt, type PlanStep, type Profile, type Ratings, type Recommendation, type SkillDb } from "./engine";
+import { loadMyGems, pobSkillText } from "./mygems";
+import { pobVersion, rateSkills, type SkillRate } from "./pob";
+import { maxGemLevel } from "./stage";
 import { spiritSkills, stageChecks, type SpiritSkill } from "./stage";
 import { renderTree, setTreePlan } from "./tree-ui";
 import type { TreeData } from "./tree";
@@ -216,7 +219,56 @@ function renderEngine(level: number) {
     const add = [next.rec.mains[0]?.name, next.rec.boss?.name, ...next.rec.supports.map((s) => s.name)].filter((n) => n && !now.has(n));
     if (add.length) rows.push(line("change", `${next.swap ? "Swap" : "Change"} at ${next.fromLevel}: ${add.join(", ")}`));
   }
-  box.replaceChildren(...rows);
+  box.replaceChildren(pobBox, ...rows);
+  ratePob(rec, level);
+}
+
+/** PoB's numbers for each option on your own character (tree at your level, gear, gems). */
+const pobBox = el("div", "pobrate", "");
+let rated = "";
+
+/** What each option would be as a PoB socket group: your copied gem if you have it, else the plan's. */
+function candidates(rec: Recommendation, level: number): { name: string; text: string; mine: boolean }[] {
+  const mine = loadMyGems().skills;
+  const gl = maxGemLevel(level);
+  const sockets = socketsAt(level);
+  const out = new Map<string, { name: string; text: string; mine: boolean }>();
+  for (const s of mine) out.set(s.main.name, { name: s.main.name, text: pobSkillText(s), mine: true });
+  const add = (name: string | undefined, supports: string[]) => {
+    if (!name || out.has(name)) return;
+    out.set(name, { name, text: [`${name} ${gl}/0  1`, ...supports.slice(0, sockets).map((x) => `${x} 1/0  1`)].join("\n"), mine: false });
+  };
+  add(rec.mains[0]?.name, rec.supports.map((x) => x.name));
+  if (rec.boss) add(rec.boss.name, rec.boss.supports);
+  for (const m of rec.mains.slice(1)) add(m.name, simOf(m.name, level, [rec.weapon?.name ?? null])?.run.bs ?? []);
+  return [...out.values()];
+}
+
+function ratePob(rec: Recommendation, level: number) {
+  const list = candidates(rec, level);
+  const key = `${pobVersion()}|${list.map((c) => c.text).join("|")}`;
+  if (key === rated) return;
+  rated = key;
+  void rateSkills(list.map((c) => c.text)).then((rates) => {
+    if (rated !== key) return;
+    if (!rates) {
+      pobBox.replaceChildren();
+      return;
+    }
+    const rows = list.map((c, i) => ({ ...c, r: rates[i] as SkillRate | undefined })).filter((x) => x.r);
+    rows.sort((a, b) => b.r!.boss - a.r!.boss);
+    const top = rows[0]?.r!.boss || 1;
+    const head = line("k", "On your character (PoB): boss · clear DPS");
+    head.title = "Path of Building with your tree at this level, your gear and your copied gems. Skills that spend Power Charges are counted without them.";
+    pobBox.replaceChildren(
+      head,
+      ...rows.map((x) => {
+        const p = line(x.r!.boss >= top * 0.999 ? "best" : null, `${x.name}${x.mine ? " (your gems)" : ""}: `, `${Math.round(x.r!.boss)} · ${Math.round(x.r!.clear)}`);
+        p.title = x.text.replace(/  1/g, "");
+        return p;
+      }),
+    );
+  });
 }
 
 /** The build and main skill the Gear tab weighs items for. */

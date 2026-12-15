@@ -6,7 +6,7 @@ import gems from "../data/gems.json";
 import { profileOf } from "./engine";
 import { statWeight, templateOf, wantsOf } from "./items";
 import { toPlanner, type GemDb } from "./planner";
-import { forClass, orderAscendancy, orderPoints, pointsAt, progressAt, refundPoint, startFor, type TreeData, type TreeNode } from "./tree";
+import { forClass, levelingAscendancy, orderAscendancy, orderPoints, pointsAt, progressAt, refundPoint, startFor, type TreeData, type TreeNode } from "./tree";
 
 const tree = treeJson as unknown as TreeData;
 const targets = treeTargets(teyo as PobBuild);
@@ -106,5 +106,29 @@ describe("class options", () => {
     expect(tree.nodes["48198"].n).toBe("Step Like Mist");
     expect(forClass(tree, "Shadow").nodes["48198"].n).toBe("Shadewalk");
     expect(forClass(tree, "Monk").nodes["48198"].n).toBe("Step Like Mist");
+  });
+});
+
+describe("Ascendancy while leveling", () => {
+  const tree = treeJson as unknown as TreeData;
+  const asc = orderAscendancy(tree, targets);
+  const start = targets.find((t) => tree.nodes[t.id]?.k === "ascStart")!.id;
+  const notables = (o: { node: TreeNode }[]) => o.filter((p) => p.node.k === "notable").map((p) => p.node.n);
+
+  it("takes Waking Dream first and leaves Archon of Chayula for its endgame quest", () => {
+    const { order, hidden } = levelingAscendancy(asc, false, start);
+    expect(notables(order)[0]).toBe("Waking Dream");
+    expect(notables(order)).not.toContain("Archon of Chayula");
+    expect(hidden).toEqual(["Archon of Chayula"]);
+    // Every point touches the start or an earlier point.
+    const have = new Set([start]);
+    for (const p of order) {
+      expect(p.node.c.some((c) => have.has(c))).toBe(true);
+      have.add(p.id);
+    }
+  });
+
+  it("adds Archon once it can be unlocked", () => {
+    expect(notables(levelingAscendancy(asc, true, start).order)).toContain("Archon of Chayula");
   });
 });

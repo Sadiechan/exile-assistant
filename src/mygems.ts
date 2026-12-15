@@ -95,3 +95,15 @@ export function pobSkills(state: MyGems): string[] {
   const cur = state.skills[state.current];
   return [cur, ...state.skills.filter((s) => s !== cur)].filter(Boolean).map((s) => pobSkillText(s!));
 }
+
+export const MY_GEMS_STORE = "exile-assistant.my-gems";
+
+/** Your copied gems, as the Gear tab saved them. */
+export function loadMyGems(): MyGems {
+  try {
+    const g = JSON.parse(localStorage.getItem(MY_GEMS_STORE) ?? "") as MyGems;
+    return Array.isArray(g.skills) ? g : { skills: [], current: 0 };
+  } catch {
+    return { skills: [], current: 0 };
+  }
+}

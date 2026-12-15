@@ -322,3 +322,52 @@ export function progressAt(order: OrderedPoint[], level: number, next = 5, refun
     done: have >= order.length,
   };
 }
+
+/**
+ * Ascendancy notables you can't take while leveling: hidden until a quest
+ * (PoE2 1.0). Archon of Chayula opens after the endgame Breach questline.
+ */
+export const HIDDEN_ASCENDANCY: Record<string, string> = {
+  "Archon of Chayula": "hidden until its endgame Breach quest (The Dreamer, Monastery of the Keepers)",
+};
+
+/** Notables 1.0 guides take first while leveling, in this order. */
+const LEVELING_FIRST = ["Waking Dream", "Lucid Dreaming"];
+
+/**
+ * The Ascendancy order for leveling: the notables guides take first come
+ * first (each with the small nodes on its way), and hidden ones wait until
+ * `unlocked` (endgame).
+ */
+export function levelingAscendancy(asc: OrderedPoint[], unlocked: boolean, start: number | null): { order: OrderedPoint[]; hidden: string[] } {
+  const groups: OrderedPoint[][] = [];
+  for (const p of asc) {
+    const g = groups[groups.length - 1];
+    if (g && g[0].goal === p.goal) g.push(p);
+    else groups.push([p]);
+  }
+  const name = (g: OrderedPoint[]) => g[g.length - 1].node.n;
+  const rank = (g: OrderedPoint[]) => {
+    const i = LEVELING_FIRST.indexOf(name(g));
+    return i < 0 ? LEVELING_FIRST.length : i;
+  };
+  // A group can only move ahead of groups it doesn't build on: it must touch
+  // the Ascendancy's start or a group already placed.
+  const sorted = groups.map((g, i) => ({ g, i })).sort((a, b) => rank(a.g) - rank(b.g) || a.i - b.i);
+  const have = new Set<number>(start != null ? [start] : []);
+  const out: OrderedPoint[][] = [];
+  const pending = sorted.map((x) => x.g);
+  const hidden: string[] = [];
+  const reachable = (g: OrderedPoint[]) => g[0].node.c.some((c) => have.has(c));
+  while (pending.length) {
+    const i = pending.findIndex(reachable);
+    const g = pending.splice(i < 0 ? 0 : i, 1)[0];
+    if (!unlocked && HIDDEN_ASCENDANCY[name(g)]) {
+      hidden.push(name(g));
+      continue;
+    }
+    g.forEach((p) => have.add(p.id));
+    out.push(g);
+  }
+  return { order: out.flat().map((p, i) => ({ ...p, index: i + 1 })), hidden };
+}

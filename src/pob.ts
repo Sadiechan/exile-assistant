@@ -38,6 +38,10 @@ export interface PobCharacter {
   /** Where you are (act null in the endgame): PoB counts quest rewards up to here. */
   act: number | null;
   areaLevel: number;
+  /** Other PoB config options, by PoB's name. */
+  config?: Record<string, number | string | boolean>;
+  /** Choices on nodes that have them: node id -> PoB effect id. */
+  variants?: Record<string, number>;
 }
 
 export interface PobCompare {
@@ -102,6 +106,8 @@ let queue: Promise<unknown> = Promise.resolve();
 let sent = "";
 let current: PobStats | null = null;
 let lastError: string | null = null;
+/** Goes up each time PoB has a new character: results for the old one are stale. */
+let version = 0;
 
 async function call<T>(cmd: string, args: Record<string, unknown>): Promise<T> {
   const { invoke } = await import("@tauri-apps/api/core");
@@ -126,6 +132,7 @@ export function setCharacter(c: PobCharacter): Promise<PobStats | null> {
       if (r.error) throw new Error(r.error);
       current = r.stats ?? null;
       lastError = null;
+      version++;
     } catch (e) {
       current = null;
       lastError = String(e);
@@ -154,4 +161,27 @@ export function pobStats(): PobStats | null {
 
 export function pobError(): string | null {
   return lastError;
+}
+
+export interface SkillRate {
+  /** DPS on normal monsters and on a boss, PoB's own numbers for your character. */
+  clear: number;
+  boss: number;
+}
+
+/** Clear and boss DPS of each skill (PoB socket group text) on your character. */
+export function rateSkills(texts: string[]): Promise<SkillRate[] | null> {
+  return serial(async () => {
+    if (!current || !texts.length) return null;
+    try {
+      const r = await call<{ rates?: SkillRate[]; error?: string }>("pob_rate", { skills: texts });
+      return r.rates ?? null;
+    } catch {
+      return null;
+    }
+  });
+}
+
+export function pobVersion(): number {
+  return version;
 }
