@@ -1,0 +1,181 @@
+{
+  "act": 2,
+  "game_version": "1.0",
+  "status": "draft: order and objectives to verify on a 1.0 run",
+  "steps": [
+    {
+      "area": "G2_1",
+      "title": "Vastiri Outskirts",
+      "objectives": [
+        "Head across the desert to Mawdun Quarry"
+      ]
+    },
+    {
+      "area": "G2_10_1",
+      "title": "Mawdun Quarry",
+      "objectives": [
+        "Push through to Mawdun Mine"
+      ]
+    },
+    {
+      "area": "G2_10_2",
+      "title": "Mawdun Mine",
+      "objectives": [
+        "Clear the mine and reach The Ardura Caravan"
+      ]
+    },
+    {
+      "area": "G2_town",
+      "title": "The Ardura Caravan",
+      "objectives": [
+        "Talk to the NPCs and take the caravan onward"
+      ],
+      "town": true
+    },
+    {
+      "area": "G2_2",
+      "title": "Traitor's Passage",
+      "objectives": [
+        "Kill Balbala, the Traitor"
+      ],
+      "rewards": [
+        {
+          "text": "Djinn Barya from Balbala: opens the Trial of the Sekhemas (ascendancy)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "area": "G2_3",
+      "title": "The Halani Gates",
+      "objectives": [
+        "Fight Jamanra, the Risen King at the gates"
+      ]
+    },
+    {
+      "area": "G2_13",
+      "title": "Trial of the Sekhemas",
+      "objectives": [
+        "Use the Djinn Barya and complete the trial"
+      ],
+      "rewards": [
+        {
+          "text": "First ascendancy points",
+          "required": true
+        }
+      ],
+      "optional": false
+    },
+    {
+      "area": "G2_6",
+      "title": "Valley of the Titans",
+      "objectives": [
+        "Take the waypoint and find The Titan Grotto",
+        "Bring the relics to the altar later"
+      ],
+      "rewards": [
+        {
+          "text": "Altar: +1 charm slot (Kabala and Sun Clan relics)",
+          "required": true
+        }
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G2_7",
+      "title": "The Titan Grotto",
+      "objectives": [
+        "Kill Zalmarath, the Colossus"
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G2_5_1",
+      "title": "Mastodon Badlands",
+      "objectives": [
+        "Find The Bone Pits"
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G2_5_2",
+      "title": "The Bone Pits",
+      "objectives": [
+        "Kill Ekbab, Ancient Steed"
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G2_4_1",
+      "title": "Keth",
+      "objectives": [
+        "Kill Kabala, Constrictor Queen"
+      ],
+      "rewards": [
+        {
+          "text": "2 passive skill points (Kabala)",
+          "required": true
+        }
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G2_4_2",
+      "title": "The Lost City",
+      "objectives": [
+        "Head down to Buried Shrines"
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G2_4_3",
+      "title": "Buried Shrines",
+      "objectives": [
+        "Kill Azarian, the Forsaken Son"
+      ],
+      "flexible": true
+    },
+    {
+      "title": "Arid Reservoir",
+      "objectives": [
+        "Kill Azmadi, the Faridun Prince"
+      ],
+      "optional": true
+    },
+    {
+      "area": "G2_8",
+      "title": "Deshar",
+      "objectives": [
+        "Find the Final Letter to Shambrin and turn it in"
+      ],
+      "rewards": [
+        {
+          "text": "2 passive skill points (Final Letter to Shambrin)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "area": "G2_9_1",
+      "title": "Path of Mourning",
+      "objectives": [
+        "Climb to The Spires of Deshar"
+      ]
+    },
+    {
+      "area": "G2_9_2",
+      "title": "The Spires of Deshar",
+      "objectives": [
+        "Kill Tor Gul, the Defiler"
+      ]
+    },
+    {
+      "area": "G2_12",
+      "title": "The Dreadnought",
+      "objectives": [
+        "Kill Jamanra, the Abomination"
+      ],
+      "boss": true
+    }
+  ]
+}

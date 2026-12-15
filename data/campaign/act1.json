@@ -16,7 +16,8 @@
       "objectives": [
         "Talk to the NPCs and pick up the quest",
         "Socket any support gems you have"
-      ]
+      ],
+      "town": true
     },
     {
       "area": "G1_2",

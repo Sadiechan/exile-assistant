@@ -1,0 +1,81 @@
+{
+  "act": 6,
+  "game_version": "1.0",
+  "status": "draft: zone ids not yet seen in a log; matched by zone name. Order and objectives to verify on a 1.0 run",
+  "steps": [
+    {
+      "title": "All That Remains",
+      "objectives": [
+        "Talk to the NPCs"
+      ],
+      "town": true
+    },
+    {
+      "title": "Corrupted Expanse",
+      "objectives": [
+        "Enter the three dreams"
+      ]
+    },
+    {
+      "title": "Asala's Dream",
+      "objectives": [
+        "Kill Asala, the Divine Sekhema"
+      ],
+      "flexible": true
+    },
+    {
+      "title": "Doryani's Dream",
+      "objectives": [
+        "Kill Doryani, the Prodigium"
+      ],
+      "flexible": true
+    },
+    {
+      "title": "Tavakai's Dream",
+      "objectives": [
+        "Kill Tavakai, the Ngakuramakoi"
+      ],
+      "flexible": true
+    },
+    {
+      "title": "Oriana's Dream",
+      "objectives": [
+        "Kill Oriana, the Fractured"
+      ],
+      "rewards": [
+        {
+          "text": "2 passive skill points (Oriana)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "title": "Domain of the Beast",
+      "objectives": [
+        "Head to the Nexus of Nightmare"
+      ]
+    },
+    {
+      "title": "Nexus of Nightmare",
+      "objectives": [
+        "Kill The Beast",
+        "Then go to the endgame: The Ziggurat Refuge"
+      ],
+      "rewards": [
+        {
+          "text": "2 passive skill points (The Beast)",
+          "required": true
+        }
+      ],
+      "boss": true
+    },
+    {
+      "area": "G_Endgame_Town",
+      "title": "The Ziggurat Refuge",
+      "objectives": [
+        "Campaign done: start the Atlas"
+      ],
+      "town": true
+    }
+  ]
+}

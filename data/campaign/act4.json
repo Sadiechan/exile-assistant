@@ -1,0 +1,151 @@
+{
+  "act": 4,
+  "game_version": "1.0",
+  "status": "draft: order and objectives to verify on a 1.0 run",
+  "steps": [
+    {
+      "area": "G4_town",
+      "title": "Kingsmarch",
+      "objectives": [
+        "Take the ship to the islands",
+        "Do Tawhoa's, Tasalio's and Ngamahu's Tests when you see them: each gives a tattoo (+5 attribute or +5% resistance)"
+      ],
+      "town": true
+    },
+    {
+      "area": "G4_1_1",
+      "title": "Isle of Kin",
+      "objectives": [
+        "Kill The Blind Beast"
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G4_1_2",
+      "title": "Volcanic Warrens",
+      "objectives": [
+        "Kill Krutog, Lord of Kin"
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G4_2_1",
+      "title": "Kedge Bay",
+      "objectives": [
+        "Find Journey's End"
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G4_2_2",
+      "title": "Journey's End",
+      "objectives": [
+        "Kill Captain Hartlin"
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G4_3_1",
+      "title": "Whakapanu Island",
+      "objectives": [
+        "Find the Singing Caverns"
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G4_3_2",
+      "title": "Singing Caverns",
+      "objectives": [
+        "Kill Diamora, the Song of Death"
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G4_4_1",
+      "title": "Eye of Hinekora",
+      "objectives": [
+        "Head to the Halls of the Dead"
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G4_4_2",
+      "title": "Halls of the Dead",
+      "objectives": [
+        "Kill Yama The White",
+        "Start the Trial of the Ancestors"
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G4_4_3",
+      "title": "Trial of the Ancestors",
+      "objectives": [
+        "Complete the trial"
+      ],
+      "rewards": [
+        {
+          "text": "Tattoo of Hinekora: 2 passive skill points",
+          "required": true
+        }
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G4_5_1",
+      "title": "Abandoned Prison",
+      "objectives": [
+        "Find Solitary Confinement"
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G4_5_2",
+      "title": "Solitary Confinement",
+      "objectives": [
+        "Kill The Prisoner"
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G4_7",
+      "title": "Shrike Island",
+      "objectives": [
+        "Kill the Scourge of the Skies"
+      ],
+      "flexible": true
+    },
+    {
+      "area": "G4_8b",
+      "title": "Arastas",
+      "objectives": [
+        "Kill Torvian, Hand of the Saviour"
+      ]
+    },
+    {
+      "area": "G4_10",
+      "title": "The Excavation",
+      "objectives": [
+        "Kill Benedictus, First Herald of Utopia"
+      ]
+    },
+    {
+      "area": "G4_11_1a",
+      "alt_areas": [
+        "G4_11_1b"
+      ],
+      "title": "Ngakanu",
+      "objectives": [
+        "Push to the Heart of the Tribe"
+      ]
+    },
+    {
+      "area": "G4_11_2",
+      "title": "Heart of the Tribe",
+      "objectives": [
+        "Kill Tavakai, the Chieftain"
+      ],
+      "boss": true
+    }
+  ]
+}
