@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import act1 from "../data/campaign/act1.json";
 import areas from "../data/campaign/areas.json";
+import { initPlanner, renderPlanner, switchView } from "./planner-ui";
 import { levelAdvice, nextStep, stepIndexFor, type ActGuide, type GameState } from "./guide";
 
 const guides: ActGuide[] = [act1 as ActGuide];
@@ -44,12 +45,20 @@ function render(s: GameState) {
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
-  render(await invoke<GameState>("get_state"));
-  await listen<GameState>("game-state", (e) => render(e.payload));
+  initPlanner();
+  const first = await invoke<GameState>("get_state");
+  render(first);
+  renderPlanner(first);
+  await listen<GameState>("game-state", (e) => {
+    render(e.payload);
+    renderPlanner(e.payload);
+  });
+  await listen("switch-view", () => switchView());
   await listen<boolean>("interactive-changed", (e) => {
     const m = $("mode");
     m.textContent = e.payload ? "edit mode" : "game mode";
     m.classList.toggle("on", e.payload);
+    document.body.classList.toggle("editing", e.payload);
   });
   await listen("log-missing", () => {
     $("act").textContent = "Client.txt not found";

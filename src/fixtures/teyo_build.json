@@ -1,0 +1,792 @@
+{
+  "class": "Monk",
+  "ascendancy": "Acolyte of Chayula",
+  "level": 96,
+  "main_group": 1,
+  "active_skill_set": 1,
+  "skill_sets": [
+    {
+      "title": "",
+      "groups": [
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Herald of Chayula",
+              "gem_id": "Metadata/Items/Gem/SkillGemHeraldOfChayula",
+              "skill_id": "HeraldOfChayulaPlayer",
+              "level": 20,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Ignite III",
+              "gem_id": "Metadata/Items/Gems/SupportGemIgnitionThree",
+              "skill_id": "SupportIgnitePlayerThree",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Chaos Mastery",
+              "gem_id": "Metadata/Items/Gems/SupportGemChaosMastery",
+              "skill_id": "SupportChaosMasteryPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Execute III",
+              "gem_id": "Metadata/Items/Gems/SupportGemExecuteThree",
+              "skill_id": "SupportExecutePlayerThree",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Vorana's Siege",
+              "gem_id": "Metadata/Items/Gem/SupportGemVoranasSiege",
+              "skill_id": "SupportVoranasSiege",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Armour Explosion",
+              "gem_id": "Metadata/Items/Gem/SupportGemArmourExplosion",
+              "skill_id": "SupportArmourExplosionPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Archon of Chayula",
+              "gem_id": "Metadata/Items/Gems/SkillGemArchonOfChayula",
+              "skill_id": "ArchonOfChayulaPlayer",
+              "level": 20,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Magnified Area II",
+              "gem_id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo",
+              "skill_id": "SupportMagnifiedAreaPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Prolonged Duration II",
+              "gem_id": "Metadata/Items/Gems/SupportGemPersistenceTwo",
+              "skill_id": "ProlongedDurationSupportPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Excision",
+              "gem_id": "Metadata/Items/Gems/SupportGemExcision",
+              "skill_id": "SupportExcisionPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Execute III",
+              "gem_id": "Metadata/Items/Gems/SupportGemExecuteThree",
+              "skill_id": "SupportExecutePlayerThree",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Morgana's Tempest",
+              "gem_id": "Metadata/Items/Gem/SupportGemMorganasTempest",
+              "skill_id": "SupportMorganasTempestPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Into the Breach",
+              "gem_id": "Metadata/Items/Gem/SkillGemAscendancyIntoTheBreach",
+              "skill_id": "IntoTheBreachPlayer",
+              "level": 20,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Harmonic Remnants II",
+              "gem_id": "Metadata/Items/Gem/SupportGemDissipateTwo",
+              "skill_id": "SupportFleetingRemnantsPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Abundant Remnants II",
+              "gem_id": "Metadata/Items/Gems/SupportGemAdditionalRemnantTwo",
+              "skill_id": "SupportAdditionalRemnantTwoPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Remnant Resonance",
+              "gem_id": "Metadata/Items/Gem/SupportGemInterludeTwo",
+              "skill_id": "SupportInterludePlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Khatal's Rejuvenation",
+              "gem_id": "Metadata/Items/Gem/SupportGemKhatalsRejuvenation",
+              "skill_id": "SupportKhatalsRejuvenationPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Engulf in Darkness",
+              "gem_id": "Metadata/Items/Gem/SkillGemEngulfInDarknessFromHitWithChaosSkills",
+              "skill_id": "EngulfedInDarknessFromHitWithChaosSkillsPlayer",
+              "level": 18,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Magnified Area II",
+              "gem_id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo",
+              "skill_id": "SupportMagnifiedAreaPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Longshot II",
+              "gem_id": "Metadata/Items/Gems/SupportGemLongshotTwo",
+              "skill_id": "SupportFarCombatPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Harmonic Remnants II",
+              "gem_id": "Metadata/Items/Gem/SupportGemDissipateTwo",
+              "skill_id": "SupportFleetingRemnantsPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Abundant Remnants II",
+              "gem_id": "Metadata/Items/Gems/SupportGemAdditionalRemnantTwo",
+              "skill_id": "SupportAdditionalRemnantTwoPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Batwing Brume",
+              "gem_id": "Metadata/Items/Gems/SkillGemBatwingBrume",
+              "skill_id": "BatwingBrumePlayer",
+              "level": 19,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Prolonged Duration II",
+              "gem_id": "Metadata/Items/Gems/SupportGemPersistenceTwo",
+              "skill_id": "ProlongedDurationSupportPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Magnified Area II",
+              "gem_id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo",
+              "skill_id": "SupportMagnifiedAreaPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Rapid Attacks II",
+              "gem_id": "Metadata/Items/Gems/SupportGemMartialTempoTwo",
+              "skill_id": "SupportRapidAttacksPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Second Wind III",
+              "gem_id": "Metadata/Items/Gems/SupportGemSecondWindThree",
+              "skill_id": "SupportSecondWindPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Tear Through Reality",
+              "gem_id": "Metadata/Items/Gems/SkillGemTearThroughReality",
+              "skill_id": "TearThroughRealityPlayer",
+              "level": 18,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Rapid Attacks II",
+              "gem_id": "Metadata/Items/Gems/SupportGemMartialTempoTwo",
+              "skill_id": "SupportRapidAttacksPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Cooldown Recovery II",
+              "gem_id": "Metadata/Items/Gems/SupportGemIngenuityTwo",
+              "skill_id": "SupportCooldownRecoveryPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Shroud",
+              "gem_id": "Metadata/Items/Gems/SkillGemShroud",
+              "skill_id": "ShroudPlayer",
+              "level": 18,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Conceal",
+              "gem_id": "Metadata/Items/Gem/SupportGemConceal",
+              "skill_id": "SupportConcealPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Cooldown Recovery II",
+              "gem_id": "Metadata/Items/Gems/SupportGemIngenuityTwo",
+              "skill_id": "SupportCooldownRecoveryPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Reprieve",
+              "gem_id": "Metadata/Items/Gems/SupportGemReprieve",
+              "skill_id": "SupportReprievePlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Rapid Attacks II",
+              "gem_id": "Metadata/Items/Gems/SupportGemMartialTempoTwo",
+              "skill_id": "SupportRapidAttacksPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Ethereal Knives",
+              "gem_id": "Metadata/Items/Gems/SkillGemEtherealKnives",
+              "skill_id": "EtherealKnivesPlayer",
+              "level": 18,
+              "quality": 20,
+              "enabled": true
+            },
+            {
+              "name": "Rapid Attacks II",
+              "gem_id": "Metadata/Items/Gems/SupportGemMartialTempoTwo",
+              "skill_id": "SupportRapidAttacksPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Living Lightning II",
+              "gem_id": "Metadata/Items/Gem/SupportGemLivingLightningTwo",
+              "skill_id": "SupportLivingLightningPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Ricochet II",
+              "gem_id": "Metadata/Items/Gem/SupportGemRicochetTwo",
+              "skill_id": "SupportRicochetPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Fork",
+              "gem_id": "Metadata/Items/Gems/SupportGemFork",
+              "skill_id": "SupportForkPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Blasphemy",
+              "gem_id": "Metadata/Items/Gems/SkillGemBlasphemy",
+              "skill_id": "BlasphemyPlayer",
+              "level": 18,
+              "quality": 20,
+              "enabled": true
+            },
+            {
+              "name": "Temporal Chains",
+              "gem_id": "Metadata/Items/Gems/SkillGemTemporalChains",
+              "skill_id": "TemporalChainsPlayer",
+              "level": 18,
+              "quality": 20,
+              "enabled": true
+            },
+            {
+              "name": "Magnified Area II",
+              "gem_id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo",
+              "skill_id": "SupportMagnifiedAreaPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Ritualistic Curse",
+              "gem_id": "Metadata/Items/Gem/SupportGemRitualisticCurse",
+              "skill_id": "SupportRitualisticCursePlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Despair",
+              "gem_id": "Metadata/Items/Gems/SkillGemDespair",
+              "skill_id": "DespairPlayer",
+              "level": 18,
+              "quality": 20,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Whirling Blades",
+              "gem_id": "Metadata/Items/Gems/SkillGemWhirlingBlades",
+              "skill_id": "WhirlingBladesPlayer",
+              "level": 18,
+              "quality": 20,
+              "enabled": true
+            },
+            {
+              "name": "Living Lightning II",
+              "gem_id": "Metadata/Items/Gem/SupportGemLivingLightningTwo",
+              "skill_id": "SupportLivingLightningPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Ricochet II",
+              "gem_id": "Metadata/Items/Gem/SupportGemRicochetTwo",
+              "skill_id": "SupportRicochetPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Dominus' Grasp",
+              "gem_id": "Metadata/Items/Gem/SupportGemPietysMercy",
+              "skill_id": "SupportPietysMercyPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Execute III",
+              "gem_id": "Metadata/Items/Gems/SupportGemExecuteThree",
+              "skill_id": "SupportExecutePlayerThree",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Chain III",
+              "gem_id": "Metadata/Items/Gems/SupportGemChainThree",
+              "skill_id": "SupportChainPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Convalescence",
+              "gem_id": "Metadata/Items/Gem/SkillGemConvalescence",
+              "skill_id": "ConvalescencePlayer",
+              "level": 18,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Cooldown Recovery II",
+              "gem_id": "Metadata/Items/Gems/SupportGemIngenuityTwo",
+              "skill_id": "SupportCooldownRecoveryPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Precision I",
+              "gem_id": "Metadata/Items/Gems/SupportGemPrecision",
+              "skill_id": "SupportPrecisionPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Eclipse",
+              "gem_id": "Metadata/Items/Gems/SkillGemEclipse",
+              "skill_id": "EclipsePlayer",
+              "level": 18,
+              "quality": 20,
+              "enabled": true
+            },
+            {
+              "name": "Glorious Carnage",
+              "gem_id": "Metadata/Items/Gems/SupportGemGloriousCarnage",
+              "skill_id": "SupportGloryOnKillPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Mobility",
+              "gem_id": "Metadata/Items/Gems/SupportGemMobility",
+              "skill_id": "SupportMobilityPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Rapid Casting II",
+              "gem_id": "Metadata/Items/Gems/SupportGemArcaneTempoTwo",
+              "skill_id": "SupportRapidCastingPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Herald of Chayula",
+              "gem_id": "Metadata/Items/Gem/SkillGemHeraldOfChayula",
+              "skill_id": "HeraldOfChayulaPlayer",
+              "level": 20,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": "Weapon 1 Swap",
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Tear Through Reality",
+              "gem_id": "Metadata/Items/Gems/SkillGemTearThroughReality",
+              "skill_id": "TearThroughRealityPlayer",
+              "level": 18,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": "Weapon 2",
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Batwing Brume",
+              "gem_id": "Metadata/Items/Gems/SkillGemBatwingBrume",
+              "skill_id": "BatwingBrumePlayer",
+              "level": 19,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": "Weapon 1",
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Dagger Stab",
+              "gem_id": "Metadata/Items/Gem/SkillGemPlayerDefaultDaggerDagger",
+              "skill_id": "MeleeDaggerDaggerPlayer",
+              "level": 20,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": "Weapon 1 Swap",
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Sword Slash",
+              "gem_id": "Metadata/Items/Gem/SkillGemPlayerDefault1HSword",
+              "skill_id": "Melee1HSwordPlayer",
+              "level": 20,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "active_tree": 1,
+  "trees": [
+    {
+      "title": "",
+      "nodes": [
+        74,
+        162,
+        517,
+        632,
+        722,
+        1347,
+        1420,
+        1506,
+        2226,
+        2254,
+        3215,
+        3251,
+        3419,
+        4059,
+        4925,
+        5186,
+        5314,
+        6800,
+        7054,
+        8480,
+        8616,
+        9642,
+        10131,
+        10382,
+        11252,
+        11604,
+        11672,
+        11771,
+        13909,
+        14446,
+        14543,
+        14666,
+        14725,
+        14799,
+        15775,
+        15975,
+        16387,
+        17088,
+        17366,
+        17973,
+        18744,
+        18970,
+        19355,
+        19779,
+        20429,
+        20820,
+        21142,
+        21227,
+        21336,
+        21377,
+        22613,
+        22691,
+        23046,
+        23091,
+        25070,
+        25361,
+        25971,
+        28797,
+        29009,
+        29361,
+        31037,
+        31326,
+        31765,
+        32399,
+        32438,
+        32545,
+        32771,
+        32903,
+        33104,
+        34168,
+        34233,
+        34290,
+        34567,
+        34817,
+        34866,
+        35324,
+        35755,
+        36130,
+        36290,
+        37691,
+        39037,
+        39567,
+        39911,
+        40166,
+        40985,
+        42064,
+        42747,
+        42750,
+        42999,
+        44628,
+        44683,
+        45885,
+        45922,
+        46300,
+        46554,
+        46643,
+        46819,
+        47055,
+        47177,
+        47569,
+        47759,
+        47976,
+        48030,
+        48198,
+        48736,
+        49220,
+        50098,
+        50587,
+        50635,
+        50755,
+        51741,
+        52395,
+        52971,
+        52980,
+        53756,
+        53941,
+        54058,
+        55088,
+        55149,
+        55829,
+        56045,
+        56176,
+        56349,
+        56366,
+        56453,
+        57710,
+        57821,
+        57832,
+        58022,
+        59362,
+        59538,
+        60184,
+        60251,
+        60324,
+        61196,
+        61403,
+        62001,
+        62230,
+        62436,
+        62677,
+        62679,
+        62841,
+        62984,
+        63021,
+        63074,
+        63891
+      ]
+    }
+  ],
+  "notes": ""
+}

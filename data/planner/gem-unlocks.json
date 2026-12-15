@@ -1,0 +1,5 @@
+{
+  "_source": "Uncut gem drop levels from poe2db (Uncut Skill Gems page); support tiers from outputlag's 1.0 support gem guide citing poe2db. A skill gem of tier T is cut from an uncut skill gem of level T or higher. To confirm in 1.0 play.",
+  "uncutSkillGemItemLevel": { "1": 1, "2": 4, "3": 7, "4": 11, "5": 15, "6": 19, "7": 23, "8": 27, "9": 32, "10": 37, "11": 42, "12": 47, "13": 53, "14": 59, "15": 62 },
+  "supportTierItemLevel": { "1": 1, "2": 16, "3": 33, "4": 45, "5": 55 }
+}

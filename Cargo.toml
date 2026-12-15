@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/poe-log", "src-tauri"]
+members = ["crates/poe-log", "crates/pob", "src-tauri"]
 
 [profile.release]
 codegen-units = 1
