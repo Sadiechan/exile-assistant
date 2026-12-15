@@ -154,6 +154,7 @@ export function equip(text: string) {
   if (prevOff) delete saved.slots.offhand;
   const last: NonNullable<Saved["last"]> = { slot, text: item.raw, prev, prevOff, pob: "pending" };
   saved.last = last;
+  selected = null;
   store();
   setView("gear");
   render();
@@ -226,16 +227,24 @@ function delta(now: Item, before: Item | null): string {
   return out.length ? out.join(", ") : "no change in life, resists, attributes or DPS";
 }
 
-function lastCard(w: Wants | null): HTMLElement[] {
+let selected: GearSlot | null = null;
+
+/** The item card: the slot you clicked, or else the last item you copied. */
+function itemCard(w: Wants | null): HTMLElement[] {
   const l = saved.last;
-  if (!l) return [];
-  const item = parseItem(l.text, mods);
+  const showLast = !selected || l?.slot === selected;
+  const slot = showLast ? l?.slot : selected;
+  const text = showLast ? l?.text : selected ? saved.slots[selected] : undefined;
+  if (!slot || !text) return [];
+  const item = parseItem(text, mods);
   if (!item) return [];
-  const prev = l.prev ? parseItem(l.prev, mods) : null;
+  const prev = showLast && l?.prev ? parseItem(l.prev, mods) : null;
   const sc = w ? scoreItem(item, w, mods) : null;
   const box = el("div", "last");
   const title = el("p", "name", `${item.name}`);
-  title.append(el("span", "meta", ` → ${SLOT_LABEL[l.slot]} · ilvl ${item.itemLevel}${sc ? ` · score ${sc.score}` : ""}`));
+  title.append(
+    el("span", "meta", ` · ${SLOT_LABEL[slot]} · ilvl ${item.itemLevel}${item.weapon ? ` · ${item.weapon.dps} DPS` : ""}${sc ? ` · score ${sc.score}` : ""}`),
+  );
   box.append(title);
   if (sc) {
     const ul = el("ul", "mods");
@@ -247,6 +256,7 @@ function lastCard(w: Wants | null): HTMLElement[] {
     }
     box.append(ul);
   }
+  if (!showLast || !l) return [box];
   const vs = `vs ${prev ? prev.name : "empty slot"}: `;
   if (l.pob === "pending") box.append(el("p", "delta", vs + "PoB is calculating…"));
   else if (l.pob) {
@@ -352,23 +362,45 @@ function render(note?: string) {
   const { w, skill, st } = wants(g);
   $("gear-title").textContent = skill ? `Gear for ${skill}` : "Gear";
   $("gear-title").title = "Scores weigh each stat for your main skill, and resistances you are short of count more.";
-  $("gear-last").replaceChildren(...(note ? [el("p", "hint", note)] : lastCard(w)));
+  $("gear-last").replaceChildren(...(note ? [el("p", "hint", note)] : itemCard(w)));
   $("gear-stats").replaceChildren(...pobLine(), ...statsLine(st));
   $("gear-skills").replaceChildren(...skillsList(level, skill));
   $("gear-recs").replaceChildren(...recommendations(g, st, w, level).map((r) => el("li", null, r)));
-  $("gear-slots").replaceChildren(
-    ...GEAR_SLOTS.map((s) => {
-      const item = g[s];
-      const li = el("li", item ? null : "empty");
-      li.append(el("span", "k", SLOT_LABEL[s]));
-      if (item) {
-        li.append(item.name);
-        if (w) li.append(el("span", "score", ` ${scoreItem(item, w, mods).score}`));
-        if (item.weapon) li.title = `${item.weapon.dps} DPS (${item.weapon.phys} physical, ${item.weapon.ele} elemental, ${item.weapon.chaos} chaos)`;
-      } else li.append("—");
-      return li;
-    }),
-  );
+  $("gear-doll").replaceChildren(...GEAR_SLOTS.map((sl) => slotCell(sl, g[sl], w)));
+}
+
+const SHORT: Record<GearSlot, string> = {
+  weapon: "Weapon",
+  offhand: "Off-hand",
+  helmet: "Helmet",
+  body: "Body",
+  gloves: "Gloves",
+  boots: "Boots",
+  belt: "Belt",
+  amulet: "Amulet",
+  ring1: "Ring",
+  ring2: "Ring",
+};
+
+/** One slot of the inventory layout: name and score, coloured by how good it is for you. */
+function slotCell(s: GearSlot, item: Item | undefined, w: Wants | null): HTMLElement {
+  const score = item && w ? scoreItem(item, w, mods).score : null;
+  const tone = score == null ? "" : score >= 60 ? " great" : score >= 35 ? " fine" : " weak";
+  const cell = el("div", `slot ${s}${item ? tone : " empty"}${selected === s ? " sel" : ""}`);
+  cell.append(el("span", "lbl", SHORT[s]));
+  if (item) {
+    cell.append(el("span", "nm", item.name));
+    if (score != null) cell.append(el("span", "sc", String(score)));
+    cell.title = [item.name, ...(item.weapon ? [`${item.weapon.dps} DPS`] : []), "Click to see this item"].join("\n");
+  } else {
+    const off = s === "offhand" && saved.slots.weapon ? parseItem(saved.slots.weapon, mods) : null;
+    cell.append(el("span", "nm", off && isTwoHanded(off) ? "two-handed" : "Ctrl+C"));
+  }
+  cell.addEventListener("click", () => {
+    selected = selected === s ? null : s;
+    render();
+  });
+  return cell;
 }
 
 export async function initGear() {
