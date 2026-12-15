@@ -3,7 +3,8 @@
 Usage:
     python -I scripts/extract_skills.py <PathOfBuilding-PoE2>/src/Data/Skills data/gems.json data/skills.json
 
-For every gem in gems.json this keeps the granted skill's types, and for
+For every gem in gems.json this keeps the granted skill's types, its Spirit
+cost (persistent skills), and for
 supports the type expression they require or exclude and their gem family.
 That is what decides which support can go in which skill.
 Skill data (c) Grinding Gear Games; PoB is MIT.
@@ -20,6 +21,7 @@ STRING = re.compile(r'^\t(?P<key>name|description) = (?P<value>".*"),$')
 LIST = re.compile(r"^\t(?P<key>skillTypes|requireSkillTypes|excludeSkillTypes|gemFamily|weaponTypes) = \{(?P<body>.*)\},$")
 WEAPON = re.compile(r'\["([^"]+)"\] = true')
 FAMILY = re.compile(r'"([^"]+)"')
+SPIRIT = re.compile(r"^\t\t\[1\] = \{.*\bspiritReservationFlat = (\d+)")
 
 
 def parse_file(path: str, out: dict) -> None:
@@ -36,6 +38,10 @@ def parse_file(path: str, out: dict) -> None:
                 continue
             if line == "}":
                 cur = None
+                continue
+            sp = SPIRIT.match(line)
+            if sp and "spirit" not in cur:
+                cur["spirit"] = int(sp[1])
                 continue
             if line == "\tsupport = true,":
                 cur["support"] = True
@@ -82,6 +88,8 @@ def main() -> None:
             entry["family"] = s.get("family", [])
         if s.get("weapons"):
             entry["weapons"] = s["weapons"]
+        if s.get("spirit"):
+            entry["spirit"] = s["spirit"]
         if s["support"] and s.get("description"):
             entry["description"] = s["description"]
         data[sid] = entry

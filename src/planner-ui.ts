@@ -3,10 +3,12 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import gems from "../data/gems.json";
+import areas from "../data/campaign/areas.json";
 import skills from "../data/skills.json";
 import treeJson from "../data/tree.json";
 import { buildFileToPlanner, parseBuildFile } from "./buildfile";
 import { levelingPlan, profileOf, type PlanStep, type Profile, type SkillDb } from "./engine";
+import { spiritSkills, stageChecks, type SpiritSkill } from "./stage";
 import { renderTree, setTreePlan } from "./tree-ui";
 import type { TreeData } from "./tree";
 import type { GameState } from "./guide";
@@ -33,12 +35,16 @@ type Source = { kind: "pob"; build: PobBuild } | { kind: "buildfile"; text: stri
 
 let planner: Planner | null = null;
 let plan: PlanStep[] = [];
+let profile: Profile | null = null;
+let spirit: SpiritSkill[] = [];
+const actOf = new Map((areas as { id: string; act: number }[]).map((a) => [a.id, a.act]));
 let last: GameState | null = null;
 setSource(load());
 
 function setSource(src: Source | null) {
   planner = !src ? null : src.kind === "pob" ? toPlanner(src.build, db) : buildFileToPlanner(parseBuildFile(src.text), db, tree);
-  const profile: Profile | null = planner ? profileOf(planner, db) : null;
+  profile = planner ? profileOf(planner, db) : null;
+  spirit = planner ? spiritSkills(planner, db, skills as SkillDb) : [];
   // Without leveling stages, the engine works out the way to the final build.
   plan = planner && profile && planner.stages.length === 1 ? levelingPlan(profile, db, skills as SkillDb) : [];
   setTreePlan(planner, profile);
@@ -130,12 +136,36 @@ function renderEngine(level: number) {
   box.replaceChildren(...rows);
 }
 
+function currentStep(level: number): PlanStep | undefined {
+  return [...plan].reverse().find((p) => p.fromLevel <= level) ?? plan[0];
+}
+
+/** Checks for this point of the campaign: gem level, resists, Spirit, gear. */
+function renderChecks(s: GameState | null, level: number, mainSkill: string | null) {
+  const act = s?.area_id ? actOf.get(s.area_id) ?? null : null;
+  const checks = stageChecks({
+    level,
+    where: { act, areaLevel: s?.area_level ?? level },
+    mainSkill,
+    kind: profile?.kind ?? null,
+    spirit,
+  });
+  $("checks").replaceChildren(
+    ...checks.map((c) => {
+      const li = el("li", c.tone, "");
+      li.append(el("span", "k", c.label), c.text);
+      return li;
+    }),
+  );
+}
+
 export function renderPlanner(s: GameState | null = last) {
   last = s;
   renderTree(s?.level ?? 1);
   if (!planner) {
     $("engine").hidden = true;
     $("final-title").hidden = true;
+    $("checks").replaceChildren();
     $("build-title").textContent = "No build loaded";
     $("build-stage").textContent = "";
     $("build-groups").replaceChildren();
@@ -146,6 +176,7 @@ export function renderPlanner(s: GameState | null = last) {
   renderEngine(level);
   const idx = stageFor(planner, level);
   const stage = planner.stages[idx];
+  renderChecks(s, level, plan.length ? currentStep(level)?.rec.mains[0]?.name ?? null : stage.groups.find((g) => g.isMain)?.main.name ?? null);
   const next = planner.stages[idx + 1];
 
   $("build-title").textContent = [planner.name ?? planner.ascendancy ?? planner.class, stage.title].join(" · ");
