@@ -37,6 +37,23 @@ local function itemFrom(raw)
 end
 
 local equipped = {}
+local setupSkills, setupBoss = {}, "None"
+
+local function useSkills(list)
+	build.skillsTab.socketGroupList = {}
+	for _, text in ipairs(list) do
+		if text ~= "" then build.skillsTab:PasteSocketGroup(text) end
+	end
+	build.mainSocketGroup = 1
+end
+
+local function calc(boss)
+	build.configTab.input.enemyIsBoss = boss
+	build.configTab:BuildModList()
+	build.buildFlag = true
+	runCallback("OnFrame")
+	return build.calcsTab.mainOutput
+end
 
 --- c: { className, ascendancy?, level, nodes = {ids}, gear = { slot = raw },
 ---      skills = { "PoB socket group text", ... } (main skill first), boss?, resPenalty? (0..-60),
@@ -59,11 +76,9 @@ function ea_setup(json)
 			skipped[#skipped + 1] = slot
 		end
 	end
-	for _, text in ipairs(c.skills or {}) do
-		if text ~= "" then build.skillsTab:PasteSocketGroup(text) end
-	end
-	build.mainSocketGroup = 1
-	build.configTab.input.enemyIsBoss = c.boss or "None"
+	setupSkills, setupBoss = c.skills or {}, c.boss or "None"
+	useSkills(setupSkills)
+	build.configTab.input.enemyIsBoss = setupBoss
 	if c.resPenalty then build.configTab.input.resistancePenalty = c.resPenalty end
 	if c.areaLevel then
 		-- PoB counts every quest reward by default: only those you have reached count here.
@@ -93,4 +108,20 @@ function ea_compare(slot, raw)
 	local calcFunc = build.calcsTab:GetMiscCalculator()
 	local out = calcFunc({ repSlotName = SLOT[slot], repItem = item })
 	return dkjson.encode({ before = stats(build.calcsTab.mainOutput), after = stats(out) })
+end
+
+--- DPS of each skill (a PoB socket group text) on the current character, on
+--- normal monsters and on a boss. The character's own skills are put back after.
+function ea_rate(json)
+	local list = dkjson.decode(json) or {}
+	local out = {}
+	for i, text in ipairs(list) do
+		useSkills({ text })
+		local clear = stats(calc("None"))
+		local boss = stats(calc("Boss"))
+		out[i] = { clear = clear.dps, boss = boss.dps, hit = boss.hit, speed = boss.speed }
+	end
+	useSkills(setupSkills)
+	calc(setupBoss)
+	return dkjson.encode({ rates = out })
 end

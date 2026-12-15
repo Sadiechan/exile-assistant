@@ -102,6 +102,7 @@ fn answer(lua: &mlua::Lua, req: &Value) -> String {
                 req["slot"].as_str().unwrap_or(""),
                 req["raw"].as_str().unwrap_or(""),
             )),
+            Some("rate") => g.get::<mlua::Function>("ea_rate")?.call(req["skills"].to_string()),
             _ => Ok(json!({ "error": "unknown op" }).to_string()),
         }
     };
@@ -208,6 +209,19 @@ impl Pob {
         }
         self.with_worker(pob_dir, |w| request(w, &json!({ "op": "compare", "slot": slot, "raw": raw })))
     }
+
+    /// Clear and boss DPS of each skill (PoB socket group text) on the current character.
+    pub fn rate(&self, pob_dir: &Path, skills: &[String]) -> Result<Value, String> {
+        if self.character.lock().unwrap().is_none() {
+            return Err("no character in PoB yet".into());
+        }
+        self.with_worker(pob_dir, |w| {
+            let r = request(w, &json!({ "op": "rate", "skills": skills }));
+            // Two calculations per skill, and PoB keeps memory for each.
+            w.calls += 2 * skills.len() as u32;
+            r
+        })
+    }
 }
 
 /// PoB's folder: bundled with the app, or EXILE_POB_DIR while developing.
@@ -238,6 +252,9 @@ mod tests {
             let c = json!({ "className": "Monk", "level": 20, "nodes": [], "gear": { "weapon": staff }, "skills": ["Ice Strike 5/0  1"], "resPenalty": -10 });
             let s = answer(&lua, &json!({ "op": "setup", "data": c }));
             let r = answer(&lua, &json!({ "op": "compare", "slot": "weapon", "raw": better }));
+            let rate = answer(&lua, &json!({ "op": "rate", "skills": ["Ice Strike 5/0  1", "Falling Thunder 5/0  1"] }));
+            let rate: Value = serde_json::from_str(&rate).unwrap();
+            assert!(rate["rates"][1]["boss"].as_f64().unwrap() > 0.0, "{rate}");
             (s, r)
         })
         .join()

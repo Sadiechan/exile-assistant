@@ -7,17 +7,16 @@ import gems from "../data/gems.json";
 import modsJson from "../data/mods.json";
 import { computeStats, GEAR_SLOTS, isTwoHanded, SLOT_LABEL, slotFor, type Gear, type GearSlot, type Stats } from "./gear";
 import { fillTemplate, idealStats, parseItem, scoreItem, wantsOf, type Item, type ModDb, type Wants } from "./items";
-import { addGem, parseGem, pobSkills, removeSkill, removeSupport, type MyGems } from "./mygems";
-import { focus, onPlannerChange, setView } from "./planner-ui";
+import { addGem, loadMyGems, MY_GEMS_STORE, parseGem, pobSkills, removeSkill, removeSupport, type MyGems } from "./mygems";
+import { focus, onPlannerChange, renderPlanner, setView } from "./planner-ui";
 import { gemIndex, type GemDb } from "./planner";
-import { compareItem, deltaParts, planSkillText, pobError, pobStats, setCharacter, statsSummary, type PobCharacter, type PobCompare } from "./pob";
+import { compareItem, deltaParts, planSkillText, pobError, pobStats, pobVersion, setCharacter, statsSummary, type PobCharacter, type PobCompare } from "./pob";
 import { maxGemLevel, resistsAt } from "./stage";
 import { allocatedIds, allocatedStats, onTreeChange } from "./tree-ui";
 
 const mods = modsJson as unknown as ModDb;
 const findGem = gemIndex(gems as GemDb);
 const STORE = "exile-assistant.gear";
-const GEMS_STORE = "exile-assistant.my-gems";
 const $ = (id: string) => document.getElementById(id)!;
 
 /** Saved as item text, so a newer parser reads old saves again. */
@@ -27,19 +26,10 @@ interface Saved {
 }
 
 let saved: Saved = load();
-let myGems: MyGems = loadGems();
-
-function loadGems(): MyGems {
-  try {
-    const g = JSON.parse(localStorage.getItem(GEMS_STORE) ?? "") as MyGems;
-    return Array.isArray(g.skills) ? g : { skills: [], current: 0 };
-  } catch {
-    return { skills: [], current: 0 };
-  }
-}
+let myGems: MyGems = loadMyGems();
 
 function storeGems() {
-  localStorage.setItem(GEMS_STORE, JSON.stringify(myGems));
+  localStorage.setItem(MY_GEMS_STORE, JSON.stringify(myGems));
 }
 
 /** Your character for PoB: the planned tree at your level, your gear, and your gems (or the plan's). */
@@ -67,7 +57,13 @@ function syncPob(now = false): Promise<unknown> {
     clearTimeout(syncTimer);
     syncTimer = undefined;
     const c = character();
-    return c ? setCharacter(c).then(() => render()) : Promise.resolve();
+    if (!c) return Promise.resolve();
+    const v = pobVersion();
+    return setCharacter(c).then(() => {
+      render();
+      // The Build tab rates skills on this character: it needs the new one.
+      if (pobVersion() !== v) renderPlanner();
+    });
   };
   if (now) return go();
   // A pending sync reads the latest state when it runs, so a busy log doesn't keep pushing it back.
