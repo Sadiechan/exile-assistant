@@ -4,7 +4,8 @@ Usage:
     python -I scripts/extract_tree.py <PathOfBuilding-PoE2>/src/TreeData/1_0/tree.lua data/tree.json
 
 Keeps, per node: name, GGG string id (what .build files use), stats, kind,
-ascendancy, position (computed like PoB's PassiveTree.lua) and links.
+ascendancy, position (computed like PoB's PassiveTree.lua), group and orbit
+radius (to draw links as arcs), per-class names of switchable nodes, and links.
 Tree data (c) Grinding Gear Games; PoB is MIT.
 """
 
@@ -63,6 +64,21 @@ def main() -> None:
             out["st"] = n["stats"]
         if n.get("ascendancyName"):
             out["a"] = n["ascendancyName"]
+        # Group and orbit, so the overlay can draw links along their orbit like the game.
+        out["g"] = n["group"]
+        if radii[o]:
+            out["r"] = radii[o]
+        # Switchable nodes show another name and stats for some classes.
+        opts = {}
+        raw_opts = n.get("options") or {}
+        for cls, opt in (raw_opts.items() if isinstance(raw_opts, dict) else []):
+            if not isinstance(opt, dict):
+                continue
+            name, stats = opt.get("name") or out["n"], opt.get("stats") or out.get("st")
+            if name != out["n"] or stats != out.get("st"):
+                opts[cls] = {"n": name, "st": stats or []}
+        if opts:
+            out["op"] = opts
         for cls in n.get("classesStart") or []:
             starts[cls] = int(nid)
         nodes[int(nid)] = (out, [c["id"] if isinstance(c, dict) else c for c in n.get("connections") or []])
@@ -76,7 +92,12 @@ def main() -> None:
     classes = {}
     for c in tree["classes"]:
         classes[c["name"]] = [a["name"] for a in c.get("ascendancies", [])]
-    data = {"classStarts": starts, "classes": classes, "nodes": {}}
+    used = {out["g"] for out, _ in nodes.values()}
+    gpos = {}
+    for gid in sorted(used):
+        g = group_at(gid)
+        gpos[str(gid)] = [round(g["x"]), round(g["y"])]
+    data = {"classStarts": starts, "classes": classes, "groups": gpos, "nodes": {}}
     for nid, (out, _) in sorted(nodes.items()):
         out["c"] = sorted(links[nid])
         data["nodes"][str(nid)] = out
