@@ -1,0 +1,16 @@
+{
+  "_source": "PoB-PoE2 v0.26 (1.0 data): Data/QuestRewards.lua, Modules/ConfigOptions.lua (resistancePenalty), Data/Skills/*.lua (levelRequirement per gem level). Area level is when you can get each reward.",
+  "resistPenalty": { "1": 0, "2": -10, "3": -20, "4": -30, "5": -40, "6": -50, "endgame": -60 },
+  "resistCap": 75,
+  "resists": [
+    { "act": 1, "areaLevel": 2, "area": "Clearfell", "cold": 10 },
+    { "act": 2, "areaLevel": 30, "area": "Spires of Deshar", "lightning": 10 },
+    { "act": 3, "areaLevel": 37, "area": "Jiquani's Machinarium", "fire": 10 }
+  ],
+  "spirit": [
+    { "act": 1, "areaLevel": 11, "area": "Freythorn", "spirit": 30 },
+    { "act": 3, "areaLevel": 36, "area": "Azak Bog", "spirit": 30 },
+    { "act": 5, "areaLevel": 61, "area": "Kriar Village", "spirit": 40 }
+  ],
+  "gemLevelRequirement": [0, 3, 6, 10, 14, 18, 22, 26, 31, 36, 41, 46, 52, 58, 64, 66, 72, 78, 84, 90]
+}

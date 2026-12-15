@@ -22,6 +22,13 @@ Solo lee el fichero de log. No lee la memoria del juego ni automatiza nada.
 4. `Ctrl+Alt+O` muestra u oculta el overlay. El icono de la bandeja del sistema tiene las mismas opciones, *Check for updates* y *Quit*.
 5. `Ctrl+Alt+B` cambia entre la guía (*Guide*), el planner (*Build*) y el árbol (*Tree*). En modo edición puedes pegar en *Build* un código o enlace de Path of Building o el contenido de un `.build`, o elegir un archivo del Build Planner del juego (`Documents/My Games/Path of Exile 2/BuildPlanner`).
 6. *Tree* muestra los siguientes puntos pasivos para tu nivel y un mini mapa ampliado donde toca poner el punto, con los siguientes puntos numerados igual que la lista (clic en el mapa para ver la build entera). Si el `.build` da niveles a los nodos, se respetan; si no, va primero por el camino más corto a los notables y keystones que más aportan.
+7. *Build* también muestra checks de la etapa: nivel máximo de gema para tu skill principal, resistencias que necesitas tras la penalización de cada acto (−10% por acto desde el 2, −60% en endgame), qué skills de Spirit de tu build final puedes llevar con el Spirit de misiones, y un consejo de equipo.
+
+### En qué se basan las recomendaciones (sin guía)
+
+- **Skill principal:** la del build final que ya puedes conseguir; si no, la que comparte tipo de daño, forma de golpear, arma y atributo con tu build. Las que necesitan otra skill para prepararlas bajan.
+- **Supports:** primero los de la misma familia que tu setup final (Rapid Attacks I antes de tener II). Suman más daño, velocidad de ataque o lanzamiento, y golpear a más enemigos. Se descartan los que ponen cooldown, los de daño que la skill no hace y los de daño en el tiempo para skills de golpe.
+- **Datos:** PoB-PoE2 (datos 1.0): gemas, skills, árbol, recompensas de misiones y penalización de resistencias.
 
 ## Actualizaciones
 

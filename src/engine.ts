@@ -16,6 +16,8 @@ export interface SkillInfo {
   exclude?: string[];
   family?: string[];
   description?: string;
+  /** Spirit a persistent skill reserves. */
+  spirit?: number;
 }
 
 export type SkillDb = Record<string, SkillInfo>;
@@ -183,42 +185,91 @@ function scoreMain(g: GemInfo, prof: Profile): Pick | null {
   return { name: g.name, level: u.kind === "level" ? u.level : 1, reasons, score };
 }
 
-const CONDITIONAL = /\bif you have\b|\bconsume an? corpse|\bon low life\b|\bwhile you are\b/i;
-const MORE_DAMAGE = /\bmore\b[^.]*\bdamage\b|\bpenetrat|\bmastery\b/i;
+const CONDITIONAL = /\bif you have\b|\bconsume an? corpse|\bon low life\b|\bwhile you are\b|\bfrom farther away\b|\bif you move\b/i;
+const MORE_DAMAGE = /\bmore\b[^.]*\bdamage\b|\bpenetrat|\bmastery\b|\bboosting its\b/i;
+const FASTER = /\b(attack|cast) faster\b|\bmore (attack|cast) speed\b/i;
+const CLEAR = /\bfork|\bchain|\bpierce|\bsplit|\badditional projectile|\barea of effect\b/i;
+/** Supports that hurt a skill you press all the time: a long cooldown, or a payoff with nothing to set it up. */
+const COOLDOWN = /\bgain a long cooldown\b|\bcooldown\b(?![^.]*already)/i;
+const DAMAGE_WORD: Record<string, string> = { physical: "physical", fire: "fire", cold: "cold", lightning: "lightning", chaos: "chaos" };
 
-function scoreSupport(g: GemInfo, info: SkillInfo, main: SkillInfo, prof: Profile): Pick {
+/**
+ * Score of a support for one skill. Hard rules first: it must use a damage
+ * type the skill deals, and it must not put a cooldown on the skill you clear
+ * with. Then: in this skill's final setup (+100), more damage (+20), faster
+ * attacks or casts (+15), more targets hit (+8), elsewhere in your build (+15),
+ * and higher tiers. Situational supports and payoffs lose points.
+ * Returns null when the support doesn't fit at all.
+ */
+/** Supports of the same family (Rapid Attacks I, II, III) count as the same support. */
+export interface Families {
+  setup: Set<string>;
+  build: Set<string>;
+}
+
+function familiesOf(names: Iterable<string>, gems: GemDb, skills: SkillDb): Set<string> {
+  const find = gemIndex(gems);
+  const out = new Set<string>();
+  for (const n of names) {
+    const g = find({ name: n, gem_id: null, skill_id: null });
+    const fam = g?.skillId ? skills[g.skillId]?.family?.[0] : undefined;
+    out.add(fam ?? n);
+  }
+  return out;
+}
+
+function scoreSupport(g: GemInfo, info: SkillInfo, main: SkillInfo, prof: Profile, fams?: Families): Pick | null {
   const reasons: string[] = [];
   let score = 0;
-  if (prof.finalGroups.get(main.name)?.has(g.name)) {
-    score += 100;
-    reasons.push(`your final ${main.name} setup`);
-  } else if (prof.finalSupports.has(g.name)) {
-    score += 40;
-    reasons.push("in your final build");
-  }
+  const fam = info.family?.[0] ?? g.name;
+  const inSetup = (prof.finalGroups.get(main.name)?.has(g.name) ?? false) || (fams?.setup.has(fam) ?? false);
   const desc = info.description ?? "";
   const mainTypes = new Set(main.types.map((t) => t.toLowerCase()));
-  // "more Chaos damage", "more Elemental damage": only worth it if the skill deals it.
+  const deals = (t: string) => (t === "elemental" ? ["fire", "cold", "lightning"].some((e) => mainTypes.has(e)) : mainTypes.has(t));
+
+  // A support that needs a damage type the skill doesn't deal does nothing.
   const typed = desc.match(/\bmore (physical|fire|cold|lightning|chaos|elemental) damage/i)?.[1].toLowerCase();
-  const dealsTyped =
-    !typed || (typed === "elemental" ? ["fire", "cold", "lightning"].some((e) => mainTypes.has(e)) : mainTypes.has(typed));
-  if (!dealsTyped) score -= 40;
-  else if (MORE_DAMAGE.test(desc)) {
+  const needs = desc.match(/\bdeal (physical|fire|cold|lightning|chaos) damage\b/i)?.[1].toLowerCase();
+  const elems = g.tags.filter((t) => DAMAGE_WORD[t]);
+  const fitsDamage = (!typed || deals(typed)) && (!needs || deals(needs)) && (!elems.length || elems.some(deals));
+  // Damage over time only helps skills that deal it; "at the expense of all other
+  // damage types" throws away part of a skill that deals more than one.
+  const dot = /\bdamage over time\b/i.test(desc) && !mainTypes.has("damageovertime");
+  const otherTypes = Object.keys(DAMAGE_WORD).filter((t) => mainTypes.has(t));
+  const narrows = /\bat the expense of all other damage types\b/i.test(desc) && otherTypes.length > 1;
+  if ((!fitsDamage || dot || narrows) && !inSetup) return null;
+  if (COOLDOWN.test(desc) && !inSetup) return null;
+
+  if (inSetup) {
+    score += 100;
+    reasons.push(`your final ${main.name} setup`);
+  } else if (prof.finalSupports.has(g.name) || fams?.build.has(fam)) {
+    score += 15;
+    reasons.push("in your final build");
+  }
+  if (MORE_DAMAGE.test(desc)) {
     score += 20;
     reasons.push("more damage");
+  }
+  if (FASTER.test(desc)) {
+    score += 15;
+    reasons.push("faster");
+  }
+  if (CLEAR.test(desc)) {
+    score += 8;
+    reasons.push("hits more enemies");
+  }
+  if (elems.some(deals)) {
+    score += 10;
+    reasons.push(`uses your ${elems.filter(deals).join("/")} damage`);
   }
   if (CONDITIONAL.test(desc)) {
     score -= 15; // only pays off in some situations
     reasons.push("situational");
   }
-  const elems = g.tags.filter((t) => DAMAGE.includes(t));
-  if (elems.length) {
-    if (elems.some((e) => mainTypes.has(e))) {
-      score += 10;
-      reasons.push(`uses your ${elems.filter((e) => mainTypes.has(e)).join("/")} damage`);
-    } else {
-      score -= 40;
-    }
+  if (g.tags.includes("payoff") && !inSetup) {
+    score -= 20; // needs something else in the build to set it up
+    reasons.push("needs a setup");
   }
   score += 2 * g.tier;
   const u = unlockOf(g);
@@ -246,17 +297,22 @@ export function recommend(level: number, prof: Profile, gems: GemDb, skills: Ski
   const bestGem = mains[0] && all.find((g) => g.name === mains[0].name && !g.support && g.tier > 0);
   const main = bestGem?.skillId ? skills[bestGem.skillId] : undefined;
   if (main) {
+    const fams: Families = {
+      setup: familiesOf(prof.finalGroups.get(main.name) ?? [], gems, skills),
+      build: familiesOf(prof.finalSupports, gems, skills),
+    };
     const bestByFamily = new Map<string, Pick>();
     for (const g of all) {
       if (!g.support || !unlocked(g) || !g.skillId) continue;
       const info = skills[g.skillId];
       if (!info?.support || !canSupport(info, main)) continue;
-      const p = scoreSupport(g, info, main, prof);
+      const p = scoreSupport(g, info, main, prof, fams);
+      if (!p) continue;
       const fam = info.family?.[0] ?? g.name;
       if ((bestByFamily.get(fam)?.score ?? -Infinity) < p.score) bestByFamily.set(fam, p);
     }
     // A support with no reason to be there is left out rather than filling a socket.
-    const ranked = [...bestByFamily.values()].filter((p) => p.reasons.length).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+    const ranked = [...bestByFamily.values()].filter((p) => p.reasons.length && p.score > 0).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
     supports = ranked.slice(0, sockets);
     supportAlts = ranked.slice(sockets, sockets + 3);
   }

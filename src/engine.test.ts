@@ -86,3 +86,22 @@ describe("Teyo's Monk without a guide", () => {
     expect(plan.length).toBeGreaterThan(2);
   });
 });
+
+describe("support fit", () => {
+  const p = toPlanner(teyo as PobBuild, gems as GemDb);
+  const prof = profileOf(p, gems as GemDb);
+  const at = (lv: number) => recommend(lv, prof, gems as GemDb, skills as SkillDb).supports.map((s) => s.name);
+  it("uses the early tier of your final supports", () => {
+    expect(at(1)).toContain("Rapid Attacks I");
+    expect(at(45)).toContain("Rapid Attacks II");
+  });
+  it("never puts a cooldown on the skill you clear with", () => {
+    for (const lv of [1, 20, 40, 60]) expect(at(lv)).not.toContain("Hourglass");
+  });
+  it("leaves out supports for damage the skill doesn't deal", () => {
+    for (const lv of [10, 30, 50]) {
+      expect(at(lv)).not.toContain("Swift Affliction I");
+      expect(at(lv)).not.toContain("Brutality I");
+    }
+  });
+});
