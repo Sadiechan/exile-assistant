@@ -20,9 +20,11 @@ Solo lee el fichero de log. No lee la memoria del juego ni automatiza nada.
 2. Abre ExileAssistant. Busca el `Client.txt` solo; si no lo encuentra, define la variable de entorno `EXILE_ASSISTANT_LOG` con la ruta.
 3. `Ctrl+Alt+E` alterna entre **modo juego** (los clics pasan al juego) y **modo edición** (puedes arrastrar el overlay desde la cabecera y cerrarlo con la ✕).
 4. `Ctrl+Alt+O` muestra u oculta el overlay. El icono de la bandeja del sistema tiene las mismas opciones, *Check for updates* y *Quit*.
-5. `Ctrl+Alt+B` cambia entre la guía (*Guide*), el planner (*Build*) y el árbol (*Tree*). En modo edición puedes pegar en *Build* un código o enlace de Path of Building o el contenido de un `.build`, o elegir un archivo del Build Planner del juego (`Documents/My Games/Path of Exile 2/BuildPlanner`).
+5. `Ctrl+Alt+B` cambia entre la guía (*Guide*), el planner (*Build*), el árbol (*Tree*) y el equipo (*Gear*). En modo edición puedes pegar en *Build* un código o enlace de Path of Building o el contenido de un `.build`, o elegir un archivo del Build Planner del juego (`Documents/My Games/Path of Exile 2/BuildPlanner`).
 6. *Tree* muestra los siguientes puntos pasivos para tu nivel y un mini mapa ampliado donde toca poner el punto, con los siguientes puntos numerados igual que la lista (clic en el mapa para ver la build entera). Si el `.build` da niveles a los nodos, se respetan; si no, va primero por el camino más corto a los notables y keystones que más aportan.
 7. *Build* también muestra checks de la etapa: nivel máximo de gema para tu skill principal, resistencias que necesitas tras la penalización de cada acto (−10% por acto desde el 2, −60% en endgame), qué skills de Spirit de tu build final puedes llevar con el Spirit de misiones, y un consejo de equipo.
+
+8. *Gear*: haz Ctrl+C (o Ctrl+Alt+C) sobre un objeto en el juego y va a su slot; si ya había uno, lo reemplaza y te muestra qué ganas o pierdes (con *Undo* en modo edición). Con gear + árbol + misiones calcula vida, resistencias reales tras la penalización del acto, atributos, Spirit y DPS del arma, y recomienda qué mejorar y qué stats buscar para tu skill principal. Cada objeto tiene una nota (0-100) según sus stats para tu skill y el tier de cada mod para su item level.
 
 ### En qué se basan las recomendaciones (sin guía)
 
@@ -57,6 +59,7 @@ Regenerar las gemas tras un parche (desde un clon de PathOfBuilding-PoE2):
 python -I scripts/extract_gems.py <PathOfBuilding-PoE2>/src/Data/Gems.lua data/gems.json
 python -I scripts/extract_skills.py <PathOfBuilding-PoE2>/src/Data/Skills data/gems.json data/skills.json
 python -I scripts/extract_tree.py <PathOfBuilding-PoE2>/src/TreeData/1_0/tree.lua data/tree.json
+python -I scripts/extract_mods.py <PathOfBuilding-PoE2>/src/Data/ModItem.lua data/mods.json
 ```
 
 Ver como JSON lo que lee el planner de un código PoB:

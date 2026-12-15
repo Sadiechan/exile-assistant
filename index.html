@@ -14,6 +14,7 @@
           <span data-view="guide" class="on">Guide</span>
           <span data-view="build">Build</span>
           <span data-view="tree">Tree</span>
+          <span data-view="gear">Gear</span>
         </nav>
         <span class="right"><span id="mode" title="Ctrl+Alt+E toggles the mode">game mode</span><button id="close" title="Quit ExileAssistant">✕</button></span>
       </header>
@@ -45,6 +46,14 @@
           </div>
         </form>
         <p id="build-hint" class="hint">Press Ctrl+Alt+E to import or change the build.</p>
+      </section>
+      <section id="gear-view" hidden>
+        <h1 id="gear-title">Gear</h1>
+        <div id="gear-last"></div>
+        <div id="gear-stats"></div>
+        <ul id="gear-recs"></ul>
+        <ul id="gear-slots"></ul>
+        <p class="hint">Ctrl+C an item in the game: it goes into its slot. Copy each piece you wear once, then only new ones.</p>
       </section>
       <section id="tree-view" hidden>
         <h1 id="tree-title">No build loaded</h1>
