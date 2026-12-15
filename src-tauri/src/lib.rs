@@ -1,3 +1,4 @@
+mod clipboard;
 mod planner;
 mod tray;
 mod updates;
@@ -130,6 +131,7 @@ pub fn run() {
             }
             tray::build(app.handle())?;
             watcher::spawn(app.handle().clone(), shared.clone());
+            clipboard::spawn(app.handle().clone());
             updates::check(app.handle().clone(), false);
             Ok(())
         })

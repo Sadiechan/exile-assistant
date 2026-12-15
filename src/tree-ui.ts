@@ -165,6 +165,12 @@ function miniMap(have: Set<number>, next: OrderedPoint[]): SVGSVGElement {
 
 let lastLevel = 1;
 
+/** Stat lines of the main-tree points you should have at this level. */
+export function allocatedStats(level: number): string[] {
+  if (!order.length) return [];
+  return progressAt(order, level).allocated.flatMap((p) => p.node.st ?? []);
+}
+
 export function renderTree(level: number) {
   lastLevel = level;
   const list = $("tree-next");

@@ -136,6 +136,18 @@ function renderEngine(level: number) {
   box.replaceChildren(...rows);
 }
 
+/** The build and main skill the Gear tab weighs items for. */
+export function focus(): { profile: Profile | null; skill: string | null; state: GameState | null; act: number | null } {
+  const level = last?.level ?? 1;
+  const skill = plan.length
+    ? currentStep(level)?.rec.mains[0]?.name ?? null
+    : planner
+      ? planner.stages[stageFor(planner, level)].groups.find((g) => g.isMain)?.main.name ?? null
+      : null;
+  const act = last?.area_id ? actOf.get(last.area_id) ?? null : null;
+  return { profile, skill, state: last, act };
+}
+
 function currentStep(level: number): PlanStep | undefined {
   return [...plan].reverse().find((p) => p.fromLevel <= level) ?? plan[0];
 }
@@ -159,8 +171,15 @@ function renderChecks(s: GameState | null, level: number, mainSkill: string | nu
   );
 }
 
+const listeners: (() => void)[] = [];
+/** Called after every render, so other views (Gear) can follow the level and build. */
+export function onPlannerChange(f: () => void) {
+  listeners.push(f);
+}
+
 export function renderPlanner(s: GameState | null = last) {
   last = s;
+  queueMicrotask(() => listeners.forEach((f) => f()));
   renderTree(s?.level ?? 1);
   if (!planner) {
     $("engine").hidden = true;
@@ -264,7 +283,7 @@ async function loadFile() {
   }
 }
 
-const VIEWS = ["guide", "build", "tree"] as const;
+const VIEWS = ["guide", "build", "tree", "gear"] as const;
 type View = (typeof VIEWS)[number];
 
 export function setView(view: View) {
@@ -273,7 +292,7 @@ export function setView(view: View) {
   if (view === "build") void refreshFiles();
 }
 
-/** Ctrl+Alt+B: Guide, Build, Tree, and back. */
+/** Ctrl+Alt+B: Guide, Build, Tree, Gear, and back. */
 export function switchView() {
   const cur = VIEWS.findIndex((v) => !$(`${v}-view`).hidden);
   setView(VIEWS[(cur + 1) % VIEWS.length]);

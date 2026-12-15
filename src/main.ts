@@ -7,6 +7,7 @@ import act4 from "../data/campaign/act4.json";
 import act5 from "../data/campaign/act5.json";
 import act6 from "../data/campaign/act6.json";
 import areas from "../data/campaign/areas.json";
+import { initGear } from "./gear-ui";
 import { initPlanner, renderPlanner, switchView } from "./planner-ui";
 import { levelAdvice, locate, nextStep, type ActGuide, type GameState } from "./guide";
 
@@ -76,6 +77,7 @@ function renderUpdate(u: UpdateStatus) {
 
 window.addEventListener("DOMContentLoaded", async () => {
   initPlanner();
+  void initGear();
   const first = await invoke<GameState>("get_state");
   render(first);
   renderPlanner(first);

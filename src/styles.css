@@ -86,3 +86,29 @@ footer .label { color: #b8a982; margin-right: 6px; }
 #checks li { margin: 2px 0; line-height: 1.3; }
 #checks li.warn { color: #e7b46a; }
 #checks .k { color: #b8a982; margin-right: 5px; font-weight: 600; }
+/* Gear */
+#gear-view h1 { font-size: 16px; }
+#gear-last .last { border: 1px solid rgba(200, 170, 110, 0.3); border-radius: 8px; padding: 5px 8px; margin: 4px 0 6px; font-size: 12px; }
+#gear-last .name { margin: 0 0 2px; color: #f3e3b5; font-weight: 600; }
+#gear-last .meta { color: #b8a982; font-weight: 400; }
+#gear-last .mods { list-style: none; padding: 0; margin: 2px 0; }
+#gear-last .mods li { margin: 1px 0; }
+#gear-last .mods li.good { color: #9fe08a; }
+#gear-last .mods li.some { color: #ece6d8; }
+#gear-last .mods li.none { color: #7d776a; }
+#gear-last .tier { color: #8b8270; font-size: 11px; }
+#gear-last .delta { color: #e7c46a; margin: 3px 0; }
+#gear-last .undo { display: none; background: #3a3122; color: #f3e3b5; border: 1px solid #8a7444; border-radius: 6px; padding: 2px 8px; cursor: pointer; font-size: 11px; }
+#overlay.edit #gear-last .undo { display: inline-block; }
+#gear-stats { font-size: 12px; }
+#gear-stats p { margin: 2px 0; }
+#gear-stats .k, #gear-slots .k { color: #b8a982; margin-right: 5px; }
+#gear-stats .bad { color: #ef7d62; }
+#gear-stats .low { color: #e7c46a; }
+#gear-stats .ok { color: #9fe08a; }
+#gear-recs { padding-left: 16px; margin: 4px 0; font-size: 12px; color: #ece6d8; }
+#gear-recs li { margin: 2px 0; }
+#gear-slots { list-style: none; padding: 0; margin: 4px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1px 10px; font-size: 11.5px; }
+#gear-slots li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gear-slots li.empty { color: #6f695d; }
+#gear-slots .score { color: #e7c46a; }
