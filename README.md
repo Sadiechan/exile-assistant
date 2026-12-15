@@ -21,7 +21,7 @@ Solo lee el fichero de log. No lee la memoria del juego ni automatiza nada.
 3. `Ctrl+Alt+E` alterna entre **modo juego** (los clics pasan al juego) y **modo edición** (puedes arrastrar el overlay desde la cabecera y cerrarlo con la ✕).
 4. `Ctrl+Alt+O` muestra u oculta el overlay. El icono de la bandeja del sistema tiene las mismas opciones, *Check for updates* y *Quit*.
 5. `Ctrl+Alt+B` cambia entre la guía (*Guide*), el planner (*Build*) y el árbol (*Tree*). En modo edición puedes pegar en *Build* un código o enlace de Path of Building o el contenido de un `.build`, o elegir un archivo del Build Planner del juego (`Documents/My Games/Path of Exile 2/BuildPlanner`).
-6. *Tree* muestra los siguientes puntos pasivos para tu nivel y un mini mapa. Si el `.build` da niveles a los nodos, se respetan; si no, va primero por el camino más corto a los notables y keystones que más aportan.
+6. *Tree* muestra los siguientes puntos pasivos para tu nivel y un mini mapa ampliado donde toca poner el punto, con los siguientes puntos numerados igual que la lista (clic en el mapa para ver la build entera). Si el `.build` da niveles a los nodos, se respetan; si no, va primero por el camino más corto a los notables y keystones que más aportan.
 
 ## Actualizaciones
 
