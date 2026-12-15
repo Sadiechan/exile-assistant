@@ -5,7 +5,7 @@ use tauri::AppHandle;
 /// Icono en la bandeja del sistema: la forma de cerrar o recuperar el
 /// overlay, que no tiene botón en la barra de tareas.
 pub fn build(app: &AppHandle) -> tauri::Result<()> {
-    let show = MenuItem::with_id(app, "show", "Show / hide overlay  (Ctrl+Alt+H)", true, None::<&str>)?;
+    let show = MenuItem::with_id(app, "show", "Show / hide overlay  (Ctrl+Alt+O)", true, None::<&str>)?;
     let mode = MenuItem::with_id(app, "mode", "Toggle game / edit mode  (Ctrl+Alt+E)", true, None::<&str>)?;
     let update = MenuItem::with_id(app, "update", "Check for updates", true, None::<&str>)?;
     let version = MenuItem::with_id(
