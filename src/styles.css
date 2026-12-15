@@ -116,3 +116,10 @@ footer .label { color: #b8a982; margin-right: 6px; }
 #tree-next .kind.lev { color: #a98bd0; }
 .minimap circle.detour { fill: rgba(190, 150, 240, 0.55); }
 .minimap path.detour, .minimap line.detour { stroke: rgba(190, 150, 240, 0.4); }
+#engine .sub { padding-left: 12px; }
+#engine .swap { color: #9fe39a; font-weight: 600; }
+#engine .final { color: #8b8270; }
+#engine .thumbs { margin-left: 4px; }
+#engine .thumbs button { background: none; border: 1px solid transparent; border-radius: 3px; padding: 0 2px; font-size: 11px; cursor: pointer; opacity: 0.45; }
+#engine .thumbs button:hover { opacity: 0.9; }
+#engine .thumbs button.on { opacity: 1; border-color: #6b5f45; }

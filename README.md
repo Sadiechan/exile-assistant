@@ -60,7 +60,18 @@ python -I scripts/extract_gems.py <PathOfBuilding-PoE2>/src/Data/Gems.lua data/g
 python -I scripts/extract_skills.py <PathOfBuilding-PoE2>/src/Data/Skills data/gems.json data/skills.json
 python -I scripts/extract_tree.py <PathOfBuilding-PoE2>/src/TreeData/1_0/tree.lua data/tree.json
 python -I scripts/extract_mods.py <PathOfBuilding-PoE2>/src/Data/ModItem.lua data/mods.json
+python -I scripts/extract_power.py <PathOfBuilding-PoE2>/src/Data/Skills data/gems.json data/skill-power.json
 ```
+
+Simular el leveling en Path of Building (Linux, unos 35 minutos con 3 procesos). Para cada nivel de la campaña, arma y skill, PoB calcula el DPS con el nivel de gema que tendrías y elige los supports que más daño dan, uno para limpiar y otro para bosses. Escribe `data/planner/leveling-sim.json`:
+
+```sh
+sudo apt-get install luajit luarocks && sudo luarocks install luautf8
+cp -r <PathOfBuilding-PoE2> /tmp/pob && python -I scripts/sim/patch_pob.py /tmp/pob
+scripts/sim/run.sh /tmp/pob 3
+```
+
+`patch_pob.py` reescribe las pocas líneas que usan la sintaxis extendida del LuaJIT de PoB (`+=`, `?.`, `continue`) para que corra en un LuaJIT normal. Las guías de leveling 1.0 y las opiniones de jugadores sobre cómo se siente cada skill están en `data/planner/leveling-meta.json`, con sus fuentes.
 
 Ver como JSON lo que lee el planner de un código PoB:
 

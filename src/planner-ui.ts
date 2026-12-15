@@ -7,7 +7,7 @@ import areas from "../data/campaign/areas.json";
 import skills from "../data/skills.json";
 import treeJson from "../data/tree.json";
 import { buildFileToPlanner, parseBuildFile } from "./buildfile";
-import { levelingPlan, profileOf, type PlanStep, type Profile, type SkillDb } from "./engine";
+import { levelingPlan, profileOf, simBase, type PlanStep, type Profile, type Ratings, type SkillDb } from "./engine";
 import { spiritSkills, stageChecks, type SpiritSkill } from "./stage";
 import { renderTree, setTreePlan } from "./tree-ui";
 import type { TreeData } from "./tree";
@@ -39,6 +39,9 @@ let profile: Profile | null = null;
 let spirit: SpiritSkill[] = [];
 const actOf = new Map((areas as { id: string; act: number }[]).map((a) => [a.id, a.act]));
 let last: GameState | null = null;
+/** Your own thumbs on how skills feel: they move the recommendation. */
+const FEEL_STORE = "exile-assistant.skill-feel";
+let ratings: Ratings = loadRatings();
 setSource(load());
 
 function setSource(src: Source | null) {
@@ -46,8 +49,48 @@ function setSource(src: Source | null) {
   profile = planner ? profileOf(planner, db) : null;
   spirit = planner ? spiritSkills(planner, db, skills as SkillDb) : [];
   // Without leveling stages, the engine works out the way to the final build.
-  plan = planner && profile && planner.stages.length === 1 ? levelingPlan(profile, db, skills as SkillDb) : [];
-  setTreePlan(planner, profile);
+  replan();
+  setTreePlan(planner, profile, levelingTags());
+}
+
+/** Tags of the skill you clear with while the tree's damage detours are up (until level 30). */
+function levelingTags(): string[] | undefined {
+  const name = currentStep(15)?.rec.mains[0]?.name;
+  return name ? Object.values(db).find((g) => g.name === name && !g.support)?.tags : undefined;
+}
+
+function replan() {
+  plan = planner && profile && planner.stages.length === 1 ? levelingPlan(profile, db, skills as SkillDb, 65, ratings) : [];
+}
+
+function loadRatings(): Ratings {
+  try {
+    return JSON.parse(localStorage.getItem(FEEL_STORE) ?? "{}") as Ratings;
+  } catch {
+    return {};
+  }
+}
+function rate(skill: string, v: 1 | -1) {
+  if (ratings[skill] === v) delete ratings[skill];
+  else ratings[skill] = v;
+  localStorage.setItem(FEEL_STORE, JSON.stringify(ratings));
+  replan();
+  setTreePlan(planner, profile, levelingTags());
+  renderPlanner();
+}
+function thumbs(skill: string): HTMLElement {
+  const box = el("span", "thumbs", "");
+  for (const [v, label, tip] of [
+    [1, "👍", "Feels good: recommend it more"],
+    [-1, "👎", "Feels bad: recommend it less"],
+  ] as const) {
+    const b = el("button", ratings[skill] === v ? "on" : null, label) as HTMLButtonElement;
+    b.type = "button";
+    b.title = tip;
+    b.addEventListener("click", () => rate(skill, v));
+    box.append(b);
+  }
+  return box;
 }
 
 function load(): Source | null {
@@ -95,7 +138,15 @@ function line(cls: string | null, ...parts: (string | Node)[]): HTMLElement {
   return p;
 }
 
-/** "Use now" box: best main skill and supports for your level, with alternatives. */
+/** The reasons worth reading at a glance; the rest go in the tooltip. */
+const KEY_REASON = /^(PoB|1\.0|players|you |your final|guides use)/;
+function why(reasons: string[]): HTMLElement {
+  const sp = el("span", "why", reasons.filter((r) => KEY_REASON.test(r)).join("; "));
+  sp.title = reasons.join("\n");
+  return sp;
+}
+
+/** Builder view for your level: what to clear and kill bosses with, what sets it up, and why. */
 function renderEngine(level: number) {
   const box = $("engine");
   box.hidden = plan.length === 0;
@@ -105,19 +156,29 @@ function renderEngine(level: number) {
   plan.forEach((step, j) => {
     if (step.fromLevel <= level) i = j;
   });
-  const { rec } = plan[i];
+  const step = plan[i];
+  const { rec } = step;
   const next = plan[i + 1];
   const best = rec.mains[0];
   const rows: HTMLElement[] = [];
+  const names = (xs: { name: string; why: string }[]) =>
+    xs.flatMap((x, n) => {
+      const sp = el("span", null, x.name);
+      const why = el("span", "why", ` (${x.why})`);
+      return n ? ["; ", sp, why] : [sp, why];
+    });
+  if (step.swap && best) rows.push(line("swap", `Swap to ${best.name} now: your final skill hits as hard as the leveling ones from here.`));
+  if (rec.weapon) {
+    const base = simBase(rec.weapon.name, level);
+    rows.push(line(null, el("span", "k", "Level with"), el("span", "best", `a ${rec.weapon.name}`), " ", el("span", "why", rec.weapon.why + (base ? `. Any ${base} or better.` : "."))));
+  }
   if (best) {
-    rows.push(line(null, el("span", "k", "Use now"), el("span", "best", best.name), " ", el("span", "why", best.reasons.join(", "))));
-    const alts = rec.mains.slice(1);
-    if (alts.length) rows.push(line(null, el("span", "k", "Or"), alts.map((a) => a.name).join(", ")));
+    rows.push(line(null, el("span", "k", "Clear with"), el("span", "best", best.name), thumbs(best.name), " ", why(best.reasons)));
   }
   if (rec.supports.length) {
     rows.push(
       line(
-        null,
+        "sub",
         el("span", "k", `Supports (${rec.sockets})`),
         ...rec.supports.flatMap((s, n) => {
           const sp = el("span", null, s.name);
@@ -127,11 +188,33 @@ function renderEngine(level: number) {
       ),
     );
   }
-  if (rec.supportAlts.length) rows.push(line(null, el("span", "k", "Also good"), rec.supportAlts.map((a) => a.name).join(", ")));
+  if (rec.boss) {
+    rows.push(line(null, el("span", "k", "Bosses"), el("span", "best", rec.boss.name), thumbs(rec.boss.name), " ", el("span", "why", rec.boss.why)));
+    if (rec.boss.supports.length) rows.push(line("sub", el("span", "k", "Supports"), rec.boss.supports.join(", ")));
+  } else if (rec.supportAlts.length) {
+    rows.push(line("sub", el("span", "k", "For bosses or spares"), rec.supportAlts.map((a) => a.name).join(", ")));
+  }
+  if (rec.setup.length) rows.push(line(null, el("span", "k", "Set up with"), ...names(rec.setup)));
+  if (rec.spirit.length) rows.push(line(null, el("span", "k", "Spirit"), ...names(rec.spirit)));
+  const alts = rec.mains.slice(1);
+  if (alts.length) {
+    rows.push(
+      line(
+        null,
+        el("span", "k", "Or"),
+        ...alts.flatMap((a, n) => {
+          const sp = el("span", null, a.name);
+          sp.title = a.reasons.join("; ");
+          return n ? [", ", sp, thumbs(a.name)] : [sp, thumbs(a.name)];
+        }),
+      ),
+    );
+  }
+  if (rec.final && !rec.final.ready) rows.push(line("final", el("span", "k", "Final skill"), `${rec.final.name}: ${rec.final.why.replace(/^your final skill, ?/, "")}`));
   if (next) {
-    const now = new Set([rec.mains[0]?.name, ...rec.supports.map((s) => s.name)]);
-    const add = [next.rec.mains[0]?.name, ...next.rec.supports.map((s) => s.name)].filter((n) => n && !now.has(n));
-    if (add.length) rows.push(line("change", `At ${next.fromLevel}: ${add.join(", ")}`));
+    const now = new Set([rec.mains[0]?.name, rec.boss?.name, ...rec.supports.map((s) => s.name)]);
+    const add = [next.rec.mains[0]?.name, next.rec.boss?.name, ...next.rec.supports.map((s) => s.name)].filter((n) => n && !now.has(n));
+    if (add.length) rows.push(line("change", `${next.swap ? "Swap" : "Change"} at ${next.fromLevel}: ${add.join(", ")}`));
   }
   box.replaceChildren(...rows);
 }

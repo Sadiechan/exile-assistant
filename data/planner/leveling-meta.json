@@ -1,0 +1,721 @@
+{
+  "_about": "Skills that 1.0 leveling guides use to get through the campaign, hand-picked from the sources below. rating: core = a guide's main damage skill for that stretch; good = a guide uses it for clear or bosses; setup = a guide uses it to set something up (charges, Impale, Exposure), not as the skill you press all the time. from = character level a guide starts using it, when it says. To update: change an entry and its sources; the planner reads this file as is.",
+  "sources": {
+    "cc-monk": {
+      "title": "ConquestCapped: PoE 2 Monk Leveling Guide (1.0)",
+      "url": "https://conquestcapped.com/guides/path-of-exile-2/monk-leveling/",
+      "updated": "2026-12-12"
+    },
+    "moba-monk": {
+      "title": "Mobalytics: The Best Monk Leveling for 1.0 (sargetwo)",
+      "url": "https://mobalytics.gg/poe-2/builds/sargetwo-the-best-monk-leveling-guide",
+      "updated": "2026-12"
+    },
+    "cc-shadow": {
+      "title": "ConquestCapped: PoE 2 Shadow Leveling Guide (1.0)",
+      "url": "https://conquestcapped.com/guides/path-of-exile-2/shadow-leveling/",
+      "updated": "2026-12-12"
+    },
+    "cc-warrior": {
+      "title": "ConquestCapped: PoE 2 Warrior Leveling Guide (1.0)",
+      "url": "https://conquestcapped.com/guides/path-of-exile-2/warrior-leveling/",
+      "updated": "2026-12-12"
+    },
+    "cc-mercenary": {
+      "title": "ConquestCapped: PoE 2 Mercenary Leveling Guide (1.0)",
+      "url": "https://conquestcapped.com/guides/path-of-exile-2/mercenary-leveling/",
+      "updated": "2026-12-12"
+    },
+    "cc-sorceress": {
+      "title": "ConquestCapped: PoE 2 Sorceress Leveling Guide (1.0)",
+      "url": "https://conquestcapped.com/guides/path-of-exile-2/sorceress-leveling/",
+      "updated": "2026-12-12"
+    },
+    "cc-duelist": {
+      "title": "ConquestCapped: PoE 2 Duelist Leveling Guide (1.0)",
+      "url": "https://conquestcapped.com/guides/path-of-exile-2/duelist-leveling/",
+      "updated": "2026-12-12"
+    },
+    "cc-ranger": {
+      "title": "ConquestCapped: PoE 2 Ranger Leveling Guide (1.0)",
+      "url": "https://conquestcapped.com/guides/path-of-exile-2/ranger-leveling/",
+      "updated": "2026-12-12"
+    },
+    "cc-witch": {
+      "title": "ConquestCapped: PoE 2 Witch Leveling Guide (1.0)",
+      "url": "https://conquestcapped.com/guides/path-of-exile-2/witch-leveling/",
+      "updated": "2026-12-12"
+    },
+    "cc-huntress": {
+      "title": "ConquestCapped: PoE 2 Huntress Leveling Guide (1.0)",
+      "url": "https://conquestcapped.com/guides/path-of-exile-2/huntress-leveling/",
+      "updated": "2026-12-12"
+    },
+    "cc-druid": {
+      "title": "ConquestCapped: PoE 2 Druid Leveling Guide (1.0)",
+      "url": "https://conquestcapped.com/guides/path-of-exile-2/druid-leveling/",
+      "updated": "2026-12-12"
+    },
+    "oslink-monk": {
+      "title": "OSLink: Path of Exile 2 1.0 Monk guide",
+      "url": "https://www.oslink.io/kr/blog/guide/path-of-exile-2-1-0-monk-guide.html",
+      "updated": "2026-12"
+    },
+    "forum-monk-a1": {
+      "title": "pathofexile.com forum: How are we feeling about Monk in Act 1?",
+      "url": "https://www.pathofexile.com/forum/view-thread/3876228",
+      "updated": "2026-12"
+    }
+  },
+  "classes": {
+    "Monk": {
+      "weapon": "Quarterstaff",
+      "sources": [
+        "cc-monk",
+        "moba-monk"
+      ],
+      "spirit": [
+        {
+          "name": "Herald of Ice",
+          "from": 11,
+          "note": "after The King in the Mists (ConquestCapped)"
+        },
+        {
+          "name": "Herald of Ash",
+          "from": 11,
+          "note": "much better clear (Mobalytics)"
+        },
+        {
+          "name": "Herald of Thunder",
+          "from": 36,
+          "note": "after the Bog Witch in Act 3 (ConquestCapped)"
+        }
+      ]
+    },
+    "Shadow": {
+      "weapon": "Dagger",
+      "sources": [
+        "cc-shadow"
+      ],
+      "spirit": [
+        {
+          "name": "Herald of Thunder",
+          "from": 11,
+          "note": "ConquestCapped"
+        },
+        {
+          "name": "Ghost Dance",
+          "from": 11,
+          "note": "ConquestCapped"
+        }
+      ]
+    },
+    "Warrior": {
+      "weapon": "Two Hand Mace",
+      "sources": [
+        "cc-warrior"
+      ]
+    },
+    "Mercenary": {
+      "weapon": "Crossbow",
+      "sources": [
+        "cc-mercenary"
+      ],
+      "spirit": [
+        {
+          "name": "Herald of Ash",
+          "from": 11,
+          "note": "first Spirit gem (ConquestCapped)"
+        }
+      ]
+    },
+    "Sorceress": {
+      "weapon": null,
+      "sources": [
+        "cc-sorceress"
+      ]
+    },
+    "Duelist": {
+      "weapon": "One Hand Sword",
+      "sources": [
+        "cc-duelist"
+      ]
+    },
+    "Ranger": {
+      "weapon": "Bow",
+      "sources": [
+        "cc-ranger"
+      ],
+      "spirit": [
+        {
+          "name": "Herald of Thunder",
+          "from": 11,
+          "note": "first Spirit gem, lightning route (ConquestCapped)"
+        }
+      ]
+    },
+    "Witch": {
+      "weapon": null,
+      "sources": [
+        "cc-witch"
+      ]
+    },
+    "Huntress": {
+      "weapon": "Spear",
+      "sources": [
+        "cc-huntress"
+      ],
+      "spirit": [
+        {
+          "name": "Herald of Thunder",
+          "from": 11,
+          "note": "ConquestCapped"
+        }
+      ]
+    },
+    "Druid": {
+      "weapon": "Talisman",
+      "sources": [
+        "cc-druid"
+      ]
+    }
+  },
+  "skills": {
+    "Falling Thunder": {
+      "rating": "core",
+      "from": 1,
+      "classes": [
+        "Monk"
+      ],
+      "sources": [
+        "cc-monk",
+        "moba-monk"
+      ],
+      "note": "main damage through Act 1 and beyond",
+      "pairs": {
+        "Killing Palm": "builds the Power Charges it spends",
+        "Siphoning Strike": "turns Shock into Power Charges"
+      }
+    },
+    "Killing Palm": {
+      "rating": "setup",
+      "classes": [
+        "Monk"
+      ],
+      "sources": [
+        "cc-monk",
+        "moba-monk"
+      ],
+      "note": "builds Power Charges for Falling Thunder",
+      "for": [
+        "Falling Thunder"
+      ]
+    },
+    "Wind Blast": {
+      "rating": "good",
+      "from": 3,
+      "classes": [
+        "Monk"
+      ],
+      "sources": [
+        "moba-monk"
+      ],
+      "note": "early clear once supported"
+    },
+    "Storm Wave": {
+      "rating": "good",
+      "classes": [
+        "Monk"
+      ],
+      "sources": [
+        "cc-monk"
+      ],
+      "note": "Act 2 clear"
+    },
+    "Siphoning Strike": {
+      "rating": "good",
+      "classes": [
+        "Monk"
+      ],
+      "sources": [
+        "cc-monk",
+        "moba-monk"
+      ],
+      "note": "Act 2 onward with Power Charges",
+      "pairs": {
+        "Storm Wave": "Shocks the target first"
+      }
+    },
+    "Whirling Assault": {
+      "rating": "core",
+      "from": 45,
+      "classes": [
+        "Monk"
+      ],
+      "sources": [
+        "moba-monk"
+      ],
+      "note": "one-button clear from level 45"
+    },
+    "Frost Bomb": {
+      "rating": "setup",
+      "classes": [
+        "Monk",
+        "Sorceress",
+        "Huntress",
+        "Ranger"
+      ],
+      "sources": [
+        "cc-monk",
+        "moba-monk",
+        "cc-sorceress",
+        "cc-huntress",
+        "cc-ranger"
+      ],
+      "note": "Exposure on bosses, so every hit after it does more"
+    },
+    "Viper Strike": {
+      "rating": "core",
+      "from": 1,
+      "classes": [
+        "Shadow"
+      ],
+      "sources": [
+        "cc-shadow"
+      ],
+      "note": "core dagger combo with Shroud"
+    },
+    "Blade of Night": {
+      "rating": "core",
+      "from": 1,
+      "classes": [
+        "Shadow"
+      ],
+      "sources": [
+        "cc-shadow"
+      ],
+      "note": "core dagger combo with Shroud"
+    },
+    "Shadow Extraction": {
+      "rating": "good",
+      "classes": [
+        "Shadow"
+      ],
+      "sources": [
+        "cc-shadow"
+      ],
+      "note": "mid-campaign dagger damage"
+    },
+    "Ethereal Knives": {
+      "rating": "setup",
+      "classes": [
+        "Shadow"
+      ],
+      "sources": [
+        "cc-shadow"
+      ],
+      "note": "used for Impale in Act 1, dropped after the first Ascendancy"
+    },
+    "Pestilent Volley": {
+      "rating": "good",
+      "classes": [
+        "Shadow"
+      ],
+      "sources": [
+        "cc-shadow"
+      ],
+      "note": "extra dagger option"
+    },
+    "Boneshatter": {
+      "rating": "core",
+      "from": 1,
+      "classes": [
+        "Warrior"
+      ],
+      "sources": [
+        "cc-warrior"
+      ],
+      "note": "main hit from level 1"
+    },
+    "Earthquake": {
+      "rating": "core",
+      "from": 1,
+      "classes": [
+        "Warrior"
+      ],
+      "sources": [
+        "cc-warrior"
+      ],
+      "note": "clear and Jagged Ground"
+    },
+    "Shockwave Totem": {
+      "rating": "good",
+      "from": 6,
+      "classes": [
+        "Warrior",
+        "Druid"
+      ],
+      "sources": [
+        "cc-warrior",
+        "cc-druid"
+      ],
+      "note": "much more damage on Jagged Ground",
+      "pairs": {
+        "Earthquake": "hits harder on Earthquake's Jagged Ground"
+      }
+    },
+    "Sunder": {
+      "rating": "good",
+      "classes": [
+        "Warrior"
+      ],
+      "sources": [
+        "cc-warrior"
+      ],
+      "note": "strong clear"
+    },
+    "Permafrost Bolts": {
+      "rating": "core",
+      "from": 1,
+      "classes": [
+        "Mercenary"
+      ],
+      "sources": [
+        "cc-mercenary"
+      ],
+      "note": "freezes packs"
+    },
+    "Fragmentation Rounds": {
+      "rating": "good",
+      "from": 1,
+      "classes": [
+        "Mercenary"
+      ],
+      "sources": [
+        "cc-mercenary"
+      ],
+      "note": "shatters frozen enemies",
+      "pairs": {
+        "Permafrost Bolts": "shatters what Permafrost Bolts froze"
+      }
+    },
+    "Galvanic Rounds": {
+      "rating": "core",
+      "classes": [
+        "Mercenary"
+      ],
+      "sources": [
+        "cc-mercenary"
+      ],
+      "note": "main clear from tier 5 gems"
+    },
+    "Shockburst Shards": {
+      "rating": "good",
+      "classes": [
+        "Mercenary"
+      ],
+      "sources": [
+        "cc-mercenary"
+      ],
+      "note": "tier 9 crossbow skill"
+    },
+    "Essence Drain": {
+      "rating": "core",
+      "from": 1,
+      "classes": [
+        "Sorceress",
+        "Witch"
+      ],
+      "sources": [
+        "cc-sorceress",
+        "cc-witch"
+      ],
+      "note": "main damage with Contagion",
+      "pairs": {
+        "Contagion": "spreads Essence Drain to the pack"
+      }
+    },
+    "Contagion": {
+      "rating": "setup",
+      "classes": [
+        "Sorceress",
+        "Witch"
+      ],
+      "sources": [
+        "cc-sorceress",
+        "cc-witch"
+      ],
+      "note": "spreads Essence Drain",
+      "for": [
+        "Essence Drain"
+      ]
+    },
+    "Spark": {
+      "rating": "good",
+      "classes": [
+        "Sorceress"
+      ],
+      "sources": [
+        "cc-sorceress"
+      ],
+      "note": "pack clear"
+    },
+    "Arc": {
+      "rating": "core",
+      "from": 14,
+      "classes": [
+        "Sorceress"
+      ],
+      "sources": [
+        "cc-sorceress"
+      ],
+      "note": "main damage from level 14 with Orb of Storms",
+      "pairs": {
+        "Orb of Storms": "place the Orb first so Arc picks up its infusions"
+      }
+    },
+    "Flame Wall": {
+      "rating": "good",
+      "classes": [
+        "Sorceress",
+        "Witch"
+      ],
+      "sources": [
+        "cc-sorceress",
+        "cc-witch"
+      ],
+      "note": "early clear"
+    },
+    "Bloodied Blade": {
+      "rating": "good",
+      "from": 1,
+      "classes": [
+        "Duelist"
+      ],
+      "sources": [
+        "cc-duelist"
+      ],
+      "note": "Act 1 sword skill"
+    },
+    "Charged Slash": {
+      "rating": "good",
+      "from": 1,
+      "classes": [
+        "Duelist"
+      ],
+      "sources": [
+        "cc-duelist"
+      ],
+      "note": "Act 1 sword skill"
+    },
+    "Earthrend": {
+      "rating": "good",
+      "classes": [
+        "Duelist"
+      ],
+      "sources": [
+        "cc-duelist"
+      ],
+      "note": "added as it unlocks"
+    },
+    "Cyclone": {
+      "rating": "core",
+      "from": 23,
+      "classes": [
+        "Duelist"
+      ],
+      "sources": [
+        "cc-duelist"
+      ],
+      "note": "main clear from about level 23"
+    },
+    "Blade Conduit": {
+      "rating": "good",
+      "classes": [
+        "Duelist"
+      ],
+      "sources": [
+        "cc-duelist"
+      ],
+      "note": "shocked ground from about level 31"
+    },
+    "Worldcutter": {
+      "rating": "good",
+      "classes": [
+        "Duelist"
+      ],
+      "sources": [
+        "cc-duelist"
+      ],
+      "note": "boss skill on a two-handed sword"
+    },
+    "Lightning Arrow": {
+      "rating": "core",
+      "from": 1,
+      "classes": [
+        "Ranger"
+      ],
+      "sources": [
+        "cc-ranger"
+      ],
+      "note": "clear"
+    },
+    "Lightning Rod": {
+      "rating": "good",
+      "from": 1,
+      "classes": [
+        "Ranger"
+      ],
+      "sources": [
+        "cc-ranger"
+      ],
+      "note": "single target"
+    },
+    "Gas Arrow": {
+      "rating": "good",
+      "classes": [
+        "Ranger"
+      ],
+      "sources": [
+        "cc-ranger"
+      ],
+      "note": "poison route"
+    },
+    "Tornado Shot": {
+      "rating": "core",
+      "from": 41,
+      "classes": [
+        "Ranger"
+      ],
+      "sources": [
+        "cc-ranger"
+      ],
+      "note": "from about level 41"
+    },
+    "Volcano": {
+      "rating": "good",
+      "from": 1,
+      "classes": [
+        "Witch",
+        "Druid"
+      ],
+      "sources": [
+        "cc-witch",
+        "cc-druid"
+      ],
+      "note": "Act 1 damage"
+    },
+    "Explosive Spear": {
+      "rating": "good",
+      "from": 1,
+      "classes": [
+        "Huntress"
+      ],
+      "sources": [
+        "cc-huntress"
+      ],
+      "note": "tough enemies"
+    },
+    "Lightning Spear": {
+      "rating": "core",
+      "from": 5,
+      "classes": [
+        "Huntress"
+      ],
+      "sources": [
+        "cc-huntress"
+      ],
+      "note": "clear from level 5"
+    },
+    "Storm Lance": {
+      "rating": "good",
+      "from": 15,
+      "classes": [
+        "Huntress"
+      ],
+      "sources": [
+        "cc-huntress"
+      ],
+      "note": "from level 15"
+    },
+    "Furious Slam": {
+      "rating": "good",
+      "from": 1,
+      "classes": [
+        "Druid"
+      ],
+      "sources": [
+        "cc-druid"
+      ],
+      "note": "Jagged Ground in Bear form"
+    },
+    "Rampage": {
+      "rating": "core",
+      "classes": [
+        "Druid"
+      ],
+      "sources": [
+        "cc-druid"
+      ],
+      "note": "main skill from Act 3"
+    },
+    "Ice Strike": {
+      "rating": "good",
+      "from": 5,
+      "classes": [
+        "Monk"
+      ],
+      "sources": [
+        "oslink-monk"
+      ],
+      "note": "main pack skill from level 5 (three-hit combo)"
+    },
+    "Glacial Cascade": {
+      "rating": "good",
+      "from": 1,
+      "classes": [
+        "Monk"
+      ],
+      "sources": [
+        "oslink-monk"
+      ],
+      "note": "carries levels 1 to 3"
+    },
+    "Tempest Bell": {
+      "rating": "good",
+      "classes": [
+        "Monk"
+      ],
+      "sources": [
+        "oslink-monk",
+        "forum-monk-a1"
+      ],
+      "note": "boss tool, hit it with your strikes"
+    }
+  },
+  "feel": {
+    "_about": "How skills feel to play, from players: +1 smooth or strong in practice, -1 clunky or weak in practice. Numbers can't see this. Your own thumbs in the app weigh more.",
+    "Falling Thunder": {
+      "feel": -1,
+      "note": "players say it doesn't feel good as a starter skill: it needs Power Charges to hit hard",
+      "sources": [
+        "forum-monk-a1"
+      ]
+    },
+    "Ice Strike": {
+      "feel": 1,
+      "note": "players call it very strong in the campaign once you learn its three-hit combo",
+      "sources": [
+        "forum-monk-a1",
+        "oslink-monk"
+      ]
+    },
+    "Tempest Bell": {
+      "feel": 1,
+      "note": "players recommend it for area damage in the early acts",
+      "sources": [
+        "forum-monk-a1"
+      ]
+    }
+  }
+}
