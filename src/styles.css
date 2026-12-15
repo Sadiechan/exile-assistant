@@ -123,3 +123,15 @@ footer .label { color: #b8a982; margin-right: 6px; }
 #engine .thumbs button { background: none; border: 1px solid transparent; border-radius: 3px; padding: 0 2px; font-size: 11px; cursor: pointer; opacity: 0.45; }
 #engine .thumbs button:hover { opacity: 0.9; }
 #engine .thumbs button.on { opacity: 1; border-color: #6b5f45; }
+#gear-stats .pob { color: #f3e3b5; }
+#gear-last .delta .up { color: #9fe08a; }
+#gear-last .delta .down { color: #e08a8a; }
+#gear-skills { list-style: none; padding: 0; margin: 4px 0; font-size: 12px; }
+#gear-skills li { margin: 2px 0; }
+#gear-skills li .k { cursor: pointer; color: #ece6d8; margin-right: 2px; }
+#gear-skills li.main .k { color: #f3e3b5; font-weight: 600; }
+#gear-skills li.main .k::before { content: "★ "; color: #c8aa6e; }
+#gear-skills li.hint { color: #a9a294; }
+#gear-skills button.gem, #tree-view button.skip { background: rgba(200, 170, 110, 0.12); border: 1px solid rgba(200, 170, 110, 0.3); color: #cfc6b0; border-radius: 4px; font-size: 11px; padding: 0 4px; cursor: pointer; }
+#gear-skills button.gem.x { color: #8b8270; }
+#tree-view button.skip { font-size: 10px; color: #8b8270; }

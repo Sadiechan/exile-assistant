@@ -1,5 +1,6 @@
 mod clipboard;
 mod planner;
+pub mod pob_engine;
 mod tray;
 mod updates;
 mod watcher;
@@ -49,6 +50,28 @@ fn list_build_files(app: tauri::AppHandle) -> Vec<planner::BuildFileEntry> {
 #[tauri::command]
 fn read_build_file(app: tauri::AppHandle, name: String) -> Result<String, String> {
     planner::read_build_file(&app, &name)
+}
+
+fn pob_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    pob_engine::pob_dir(app.path().resource_dir().ok()).ok_or_else(|| "Path of Building isn't bundled with this build".to_string())
+}
+
+/// Builds your character in Path of Building (class, level, tree, gear, skill) and returns its stats.
+#[tauri::command]
+async fn pob_setup(app: tauri::AppHandle, character: serde_json::Value) -> Result<serde_json::Value, String> {
+    let dir = pob_dir(&app)?;
+    tauri::async_runtime::spawn_blocking(move || app.state::<pob_engine::Pob>().setup(&dir, character))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// Path of Building's stats with `raw` in `slot` instead of what you wear, next to the current ones.
+#[tauri::command]
+async fn pob_compare(app: tauri::AppHandle, slot: String, raw: String) -> Result<serde_json::Value, String> {
+    let dir = pob_dir(&app)?;
+    tauri::async_runtime::spawn_blocking(move || app.state::<pob_engine::Pob>().compare(&dir, &slot, &raw))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -117,6 +140,7 @@ pub fn run() {
                 .build(),
         )
         .manage(shared.clone())
+        .manage(pob_engine::Pob::default())
         .setup(move |app| {
             // Si otro programa (o una copia antigua del overlay) ya usa el atajo,
             // seguimos sin él en vez de cerrar la app al arrancar.
@@ -135,7 +159,7 @@ pub fn run() {
             updates::check(app.handle().clone(), false);
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_state, get_log_path, import_build, list_build_files, read_build_file, quit, install_update])
+        .invoke_handler(tauri::generate_handler![get_state, get_log_path, import_build, list_build_files, read_build_file, pob_setup, pob_compare, quit, install_update])
         .run(tauri::generate_context!())
         .expect("failed to start ExileAssistant");
 }

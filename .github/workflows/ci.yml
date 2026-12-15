@@ -18,8 +18,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: npm ci
+      # Path of Building, bundled with the app for the Gear tab's real numbers.
+      - run: bash scripts/pob/fetch.sh
       - run: npm test
       - run: cargo test --workspace
+        env:
+          # Also runs the test that starts PoB and compares an item.
+          EXILE_POB_DIR: ${{ github.workspace }}/src-tauri/pob
       # Sin clave de firma: compila sin los artefactos del actualizador.
       - run: npx tauri build --config '{"bundle":{"createUpdaterArtifacts":false}}'
         shell: bash

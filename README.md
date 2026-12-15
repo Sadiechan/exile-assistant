@@ -47,6 +47,19 @@ cargo test --workspace    # lector del log
 npm run tauri dev         # overlay en local (Windows)
 ```
 
+Path of Building dentro de la app (números reales en la pestaña Gear): el
+overlay se arranca otra vez con `--pob-worker`, que corre PoB headless con
+LuaJIT (mlua) y el puente `src-tauri/pob-host/host.lua`. PoB no está en git;
+se descarga en el commit de `scripts/pob/POB_COMMIT` y se prepara en
+`src-tauri/pob` (CI lo hace antes de compilar):
+
+```sh
+bash scripts/pob/fetch.sh
+EXILE_POB_DIR=$PWD/src-tauri/pob cargo test pob   # arranca PoB y compara un objeto
+```
+
+Para subir de versión de PoB, cambia el commit en `POB_COMMIT`.
+
 Reproducir un log real:
 
 ```sh

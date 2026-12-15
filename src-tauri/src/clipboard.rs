@@ -7,10 +7,11 @@ use tauri::{AppHandle, Emitter};
 
 const POLL: Duration = Duration::from_millis(400);
 
-/// True for text the game writes when you copy an item.
+/// True for text the game writes when you copy an item or a gem. Gems copied
+/// from the skills panel may start at "Rarity: Gem", without an item class.
 pub fn is_item(text: &str) -> bool {
     let t = text.trim_start();
-    t.starts_with("Item Class:") && t.contains("--------")
+    (t.starts_with("Item Class:") || t.starts_with("Rarity: Gem")) && t.contains("--------")
 }
 
 pub fn spawn(app: AppHandle) {
@@ -44,5 +45,7 @@ mod tests {
         assert!(is_item("Item Class: Daggers\nRarity: Rare\nX\n--------\nItem Level: 20"));
         assert!(!is_item("hello"));
         assert!(!is_item("Item Class: Daggers"));
+        assert!(is_item("Rarity: Gem\nIce Strike\n--------\nAttack, Melee\nLevel: 6\n--------\n"));
+        assert!(is_item("Item Class: Skill Gems\nRarity: Gem\nIce Strike\n--------\nLevel: 6"));
     }
 }

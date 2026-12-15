@@ -21,6 +21,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: npm ci
+      # Path of Building, bundled with the app for the Gear tab's real numbers.
+      - run: bash scripts/pob/fetch.sh
       - run: npm test
       - run: cargo test --workspace
       - uses: tauri-apps/tauri-action@v0

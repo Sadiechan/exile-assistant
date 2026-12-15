@@ -28,3 +28,7 @@ target/
 
 # Python
 __pycache__/
+
+# Path of Building copy the app bundles (scripts/pob/fetch.sh)
+src-tauri/pob/*
+!src-tauri/pob/README.md
