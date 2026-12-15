@@ -1,3 +1,4 @@
+mod planner;
 mod tray;
 mod updates;
 mod watcher;
@@ -28,6 +29,14 @@ fn get_log_path(shared: State<'_, Arc<Shared>>) -> Option<String> {
         .unwrap()
         .as_ref()
         .map(|p| p.display().to_string())
+}
+
+/// Imports a build for the planner from a PoB code or share link.
+#[tauri::command]
+async fn import_build(input: String) -> Result<pob::Build, String> {
+    tauri::async_runtime::spawn_blocking(move || planner::load(&input))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -66,6 +75,8 @@ pub fn toggle_visible(app: &tauri::AppHandle) {
 pub fn run() {
     let shared = Arc::new(Shared::default());
     let toggle = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyE);
+    // Ctrl+Alt+B switches between the campaign guide and the build planner.
+    let switch_view = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyB);
     let hide = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyO);
 
     tauri::Builder::default()
@@ -85,6 +96,8 @@ pub fn run() {
                     }
                     if sc == &toggle {
                         toggle_interactive(app);
+                    } else if sc == &switch_view {
+                        let _ = app.emit("switch-view", ());
                     } else if sc == &hide {
                         toggle_visible(app);
                     }
@@ -95,7 +108,7 @@ pub fn run() {
         .setup(move |app| {
             // Si otro programa (o una copia antigua del overlay) ya usa el atajo,
             // seguimos sin él en vez de cerrar la app al arrancar.
-            for sc in [toggle, hide] {
+            for sc in [toggle, switch_view, hide] {
                 if let Err(e) = app.global_shortcut().register(sc) {
                     eprintln!("no se pudo registrar el atajo {sc:?}: {e}");
                 }
@@ -109,7 +122,7 @@ pub fn run() {
             updates::check(app.handle().clone(), false);
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_state, get_log_path, quit, install_update])
+        .invoke_handler(tauri::generate_handler![get_state, get_log_path, import_build, quit, install_update])
         .run(tauri::generate_context!())
         .expect("failed to start ExileAssistant");
 }
