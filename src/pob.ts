@@ -40,6 +40,8 @@ export interface PobCharacter {
   areaLevel: number;
   /** Other PoB config options, by PoB's name. */
   config?: Record<string, number | string | boolean>;
+  /** Choices on nodes that have them: node id -> PoB effect id. */
+  variants?: Record<string, number>;
 }
 
 export interface PobCompare {

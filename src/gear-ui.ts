@@ -12,7 +12,7 @@ import { focus, onPlannerChange, renderPlanner, setView } from "./planner-ui";
 import { gemIndex, type GemDb } from "./planner";
 import { compareItem, deltaParts, planSkillText, pobError, pobStats, pobVersion, setCharacter, statsSummary, type PobCharacter, type PobCompare } from "./pob";
 import { maxGemLevel, resistsAt } from "./stage";
-import { allocatedIds, allocatedStats, onTreeChange, purpleFlames } from "./tree-ui";
+import { allocatedIds, allocatedStats, ascVariants, onTreeChange, purpleFlames } from "./tree-ui";
 
 const mods = modsJson as unknown as ModDb;
 const findGem = gemIndex(gems as GemDb);
@@ -49,6 +49,7 @@ function character(): PobCharacter | null {
     areaLevel: f.state?.area_level ?? level,
     // PoB assumes 10; only counted when Waking Dream is allocated.
     config: { purpleFlameStacks: purpleFlames() },
+    variants: ascVariants(level),
   };
 }
 

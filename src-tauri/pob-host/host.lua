@@ -63,7 +63,10 @@ function ea_setup(json)
 	newBuild()
 	build.characterLevel = c.level or 1
 	build.characterLevelAutoMode = false
-	build.spec:ImportFromNodeList(c.ascendancy or c.className, nil, nil, nil, c.nodes or {}, {}, {}, {})
+	-- Nodes with a choice (Lucid Dreaming's flame colour): node id -> PoB effect id.
+	local overrides = {}
+	for id, effect in pairs(c.variants or {}) do overrides[tonumber(id)] = { variantEffectId = effect } end
+	build.spec:ImportFromNodeList(c.ascendancy or c.className, nil, nil, nil, c.nodes or {}, {}, overrides, {})
 	equipped = {}
 	local skipped = {}
 	for slot, raw in pairs(c.gear or {}) do

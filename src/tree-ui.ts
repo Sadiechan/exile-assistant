@@ -10,12 +10,14 @@ import {
   orderPoints,
   pointsAt,
   progressAt,
+  levelingAscendancy,
   refundPoint,
   type Leveling,
   startFor,
   type OrderedPoint,
   type TreeData,
   type TreeNode,
+  HIDDEN_ASCENDANCY,
 } from "./tree";
 
 const fullTree = treeJson as unknown as TreeData;
@@ -303,10 +305,17 @@ function select(title: string, options: [string, string][], value: string, onCha
 
 /** The Ascendancy line: its notables in order, how many points you have, and Chayula's flames. */
 function ascLine(level: number): (string | HTMLElement)[] {
-  const notables = asc.filter((p) => p.node.k === "notable").map((p) => p.node.n);
-  if (!notables.length) return [];
+  const { order: ascOrder, hidden } = ascAt(level);
+  const notables = ascOrder.filter((p) => p.node.k === "notable").map((p) => (p.id === LUCID_DREAMING ? `${p.node.n} (Choice of Power)` : p.node.n));
+  if (!notables.length && !hidden.length) return [];
   const pts = ascendancyPointsAt(level);
-  const parts: (string | HTMLElement)[] = [`Ascendancy: ${notables.join(" → ")} · `];
+  const parts: (string | HTMLElement)[] = [`Ascendancy: ${notables.join(" → ")}`];
+  for (const h of hidden) {
+    const span = el("span", "later", ` · ${h} later`);
+    span.title = HIDDEN_ASCENDANCY[h];
+    parts.push(span);
+  }
+  parts.push(" · ");
   const counts: [string, string][] = [0, 2, 4, 6, 8].map((n) => [String(n), String(n)]);
   parts.push(
     select(
@@ -317,7 +326,7 @@ function ascLine(level: number): (string | HTMLElement)[] {
     ),
     " points",
   );
-  if (asc.slice(0, pts).some((p) => p.node.n === "Waking Dream")) {
+  if (ascOrder.slice(0, pts).some((p) => p.node.n === "Waking Dream")) {
     parts.push(
       " · ",
       select(
@@ -338,9 +347,26 @@ export function allocatedIds(level: number): number[] {
   if (!order.length) return [];
   const main = progressAt(active(), level, 5, refundAt).allocated.map((p) => p.id);
   const ascStart = [...targetIds].find((id) => tree.nodes[id]?.k === "ascStart");
-  const ascPts = asc.slice(0, ascendancyPointsAt(level)).map((p) => p.id);
+  const ascPts = ascAt(level).order.slice(0, ascendancyPointsAt(level)).map((p) => p.id);
   return [...main, ...(ascPts.length && ascStart != null ? [ascStart] : []), ...ascPts];
 }
+
+/** Hidden notables (Archon of Chayula) open with an endgame quest: maps, so level 65 here. */
+function ascAt(level: number) {
+  const ascStart = [...targetIds].find((id) => tree.nodes[id]?.k === "ascStart") ?? null;
+  return levelingAscendancy(asc, level >= 65, ascStart);
+}
+
+/**
+ * Choices on allocated nodes, for PoB: Lucid Dreaming makes every Flame of
+ * Chayula purple (Choice of Power), the damage one.
+ */
+export function ascVariants(level: number): Record<string, number> {
+  const ids = new Set(allocatedIds(level));
+  return ids.has(LUCID_DREAMING) ? { [LUCID_DREAMING]: LUCID_POWER } : {};
+}
+const LUCID_DREAMING = 52395;
+const LUCID_POWER = 664;
 
 export function renderTree(level: number) {
   lastLevel = level;
