@@ -25,22 +25,22 @@ function render(s: GameState) {
   const idx = guide ? stepIndexFor(guide, s.area_id) : -1;
   const step = guide && idx >= 0 ? guide.steps[idx] : undefined;
 
-  $("act").textContent = area ? `Acto ${area.act}` : s.area_id ?? "Esperando al juego…";
+  $("act").textContent = area ? `Act ${area.act}` : s.area_id ?? "Waiting for the game…";
   $("zone").textContent = step?.title ?? s.area_name ?? area?.name ?? "—";
 
   const lv = $("level");
   if (s.level != null && s.area_level != null) {
     const a = levelAdvice(s.level, s.area_level, step?.boss);
     lv.className = `level ${a.verdict}`;
-    lv.textContent = `Nivel ${s.level} · área ${s.area_level} · objetivo ${a.target[0]}–${a.target[1]}. ${a.text}`;
+    lv.textContent = `Level ${s.level} · area ${s.area_level} · target ${a.target[0]}–${a.target[1]}. ${a.text}`;
   } else {
     lv.className = "level";
-    lv.textContent = s.area_level != null ? `Área nivel ${s.area_level}` : "";
+    lv.textContent = s.area_level != null ? `Area level ${s.area_level}` : "";
   }
 
   list($("objectives"), step?.objectives ?? []);
   list($("rewards"), (step?.rewards ?? []).filter((r) => r.required).map((r) => `★ ${r.text}`));
-  $("next").textContent = guide && idx >= 0 ? nextStep(guide, idx)?.title ?? "Fin del acto" : "—";
+  $("next").textContent = guide && idx >= 0 ? nextStep(guide, idx)?.title ?? "End of act" : "—";
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
@@ -48,10 +48,10 @@ window.addEventListener("DOMContentLoaded", async () => {
   await listen<GameState>("game-state", (e) => render(e.payload));
   await listen<boolean>("interactive-changed", (e) => {
     const m = $("mode");
-    m.textContent = e.payload ? "modo edición" : "modo juego";
+    m.textContent = e.payload ? "edit mode" : "game mode";
     m.classList.toggle("on", e.payload);
   });
   await listen("log-missing", () => {
-    $("act").textContent = "No encuentro Client.txt";
+    $("act").textContent = "Client.txt not found";
   });
 });

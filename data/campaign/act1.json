@@ -1,23 +1,156 @@
 {
   "act": 1,
   "game_version": "1.0",
-  "status": "borrador: orden y objetivos por verificar en una partida real de 1.0",
+  "status": "draft: order and objectives to verify on a 1.0 run",
   "steps": [
-    { "area": "G1_1", "title": "The Riverbank", "objectives": ["Mata al jefe del río y entra en Clearfell Encampment"] },
-    { "area": "G1_town", "title": "Clearfell Encampment", "objectives": ["Habla con los NPC y recoge la misión", "Equipa las gemas de soporte que tengas"] },
-    { "area": "G1_2", "title": "Clearfell", "objectives": ["Mata a Beira", "Busca la entrada a Mud Burrow y a The Grelwood"], "rewards": [{ "text": "+10% resistencia al frío (Beira)", "required": true }] },
-    { "area": "G1_3", "title": "Mud Burrow", "objectives": ["Mata a The Devourer"] },
-    { "area": "G1_4", "title": "The Grelwood", "objectives": ["Encuentra la salida a The Red Vale", "Opcional: The Brambleghast"] },
-    { "area": "G1_5", "title": "The Red Vale", "objectives": ["Activa los obeliscos y mata a The Rust King"] },
-    { "area": "G1_6", "title": "The Grim Tangle", "objectives": ["Mata a The Rotten Druid", "Sigue hacia Cemetery of the Eternals"] },
-    { "area": "G1_7", "title": "Cemetery of the Eternals", "objectives": ["Mata a Lachlann", "Entra en el mausoleo y en la tumba"] },
-    { "area": "G1_8", "title": "Mausoleum of the Praetor", "objectives": ["Mata a Draven"] },
-    { "area": "G1_9", "title": "Tomb of the Consort", "objectives": ["Mata a Asinia"] },
-    { "area": "G1_11", "title": "Hunting Grounds", "objectives": ["Mata a The Crowbell"], "rewards": [{ "text": "2 puntos de pasiva (The Crowbell)", "required": true }] },
-    { "area": "G1_12", "title": "Freythorn", "optional": true, "objectives": ["Mata a The King in the Mists"], "rewards": [{ "text": "Gembloom Skull: +30 Spirit", "required": true }] },
-    { "area": "G1_13_1", "title": "Ogham Farmlands", "objectives": ["Recoge el laúd de Una y llévaselo"], "rewards": [{ "text": "2 puntos de pasiva (Una's Lute)", "required": true }] },
-    { "area": "G1_13_2", "title": "Ogham Village", "objectives": ["Mata a The Executioner"] },
-    { "area": "G1_14", "title": "The Manor Ramparts", "objectives": ["Mata a Candlemass"], "rewards": [{ "text": "Vida máxima (Candlemass)", "required": true }] },
-    { "area": "G1_15", "title": "Ogham Manor", "boss": true, "objectives": ["Mata a Count Geonor"] }
+    {
+      "area": "G1_1",
+      "title": "The Riverbank",
+      "objectives": [
+        "Kill the river boss and enter Clearfell Encampment"
+      ]
+    },
+    {
+      "area": "G1_town",
+      "title": "Clearfell Encampment",
+      "objectives": [
+        "Talk to the NPCs and pick up the quest",
+        "Socket any support gems you have"
+      ]
+    },
+    {
+      "area": "G1_2",
+      "title": "Clearfell",
+      "objectives": [
+        "Kill Beira",
+        "Find the entrances to Mud Burrow and The Grelwood"
+      ],
+      "rewards": [
+        {
+          "text": "+10% cold resistance (Beira)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "area": "G1_3",
+      "title": "Mud Burrow",
+      "objectives": [
+        "Kill The Devourer"
+      ]
+    },
+    {
+      "area": "G1_4",
+      "title": "The Grelwood",
+      "objectives": [
+        "Find the exit to The Red Vale",
+        "Optional: The Brambleghast"
+      ]
+    },
+    {
+      "area": "G1_5",
+      "title": "The Red Vale",
+      "objectives": [
+        "Activate the obelisks and kill The Rust King"
+      ]
+    },
+    {
+      "area": "G1_6",
+      "title": "The Grim Tangle",
+      "objectives": [
+        "Kill The Rotten Druid",
+        "Head on to Cemetery of the Eternals"
+      ]
+    },
+    {
+      "area": "G1_7",
+      "title": "Cemetery of the Eternals",
+      "objectives": [
+        "Kill Lachlann",
+        "Enter the mausoleum and the tomb"
+      ]
+    },
+    {
+      "area": "G1_8",
+      "title": "Mausoleum of the Praetor",
+      "objectives": [
+        "Kill Draven"
+      ]
+    },
+    {
+      "area": "G1_9",
+      "title": "Tomb of the Consort",
+      "objectives": [
+        "Kill Asinia"
+      ]
+    },
+    {
+      "area": "G1_11",
+      "title": "Hunting Grounds",
+      "objectives": [
+        "Kill The Crowbell"
+      ],
+      "rewards": [
+        {
+          "text": "2 passive skill points (The Crowbell)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "area": "G1_12",
+      "title": "Freythorn",
+      "optional": true,
+      "objectives": [
+        "Kill The King in the Mists"
+      ],
+      "rewards": [
+        {
+          "text": "Gembloom Skull: +30 Spirit",
+          "required": true
+        }
+      ]
+    },
+    {
+      "area": "G1_13_1",
+      "title": "Ogham Farmlands",
+      "objectives": [
+        "Find Una's lute and bring it to her"
+      ],
+      "rewards": [
+        {
+          "text": "2 passive skill points (Una's Lute)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "area": "G1_13_2",
+      "title": "Ogham Village",
+      "objectives": [
+        "Kill The Executioner"
+      ]
+    },
+    {
+      "area": "G1_14",
+      "title": "The Manor Ramparts",
+      "objectives": [
+        "Kill Candlemass"
+      ],
+      "rewards": [
+        {
+          "text": "Maximum life (Candlemass)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "area": "G1_15",
+      "title": "Ogham Manor",
+      "boss": true,
+      "objectives": [
+        "Kill Count Geonor"
+      ]
+    }
   ]
 }

@@ -28,7 +28,7 @@ export interface GameState {
   level: number | null;
 }
 
-export type LevelVerdict = "bajo" | "ok" | "sobrado";
+export type LevelVerdict = "under" | "ok" | "over";
 
 export interface LevelAdvice {
   verdict: LevelVerdict;
@@ -44,12 +44,12 @@ export function levelAdvice(charLevel: number, areaLevel: number, boss = false):
   const target: [number, number] = boss ? [areaLevel + 1, areaLevel + 2] : [areaLevel, areaLevel + 2];
   // Más de 3 por encima empieza a costar experiencia (margen de PoE 1, por confirmar en PoE 2).
   if (charLevel < target[0]) {
-    return { verdict: "bajo", target, text: `Vas ${target[0] - charLevel} por debajo: mata lo que encuentres de camino.` };
+    return { verdict: "under", target, text: `${target[0] - charLevel} below target: kill what you meet on the way.` };
   }
   if (charLevel > areaLevel + 3) {
-    return { verdict: "sobrado", target, text: "Vas sobrado: no te pares a limpiar, avanza." };
+    return { verdict: "over", target, text: "Overleveled: skip the clearing and push on." };
   }
-  return { verdict: "ok", target, text: "Nivel correcto para la zona." };
+  return { verdict: "ok", target, text: "Right level for this zone." };
 }
 
 /** Índice del paso de la zona actual, o -1 si la zona no está en la guía. */

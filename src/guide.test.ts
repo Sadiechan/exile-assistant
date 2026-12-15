@@ -6,16 +6,16 @@ const guide = act1 as ActGuide;
 
 describe("levelAdvice", () => {
   it("marca bajo por debajo del área", () => {
-    expect(levelAdvice(5, 7).verdict).toBe("bajo");
+    expect(levelAdvice(5, 7).verdict).toBe("under");
   });
   it("acepta área a +2", () => {
     expect(levelAdvice(9, 7).verdict).toBe("ok");
   });
   it("marca sobrado a más de +3", () => {
-    expect(levelAdvice(11, 7).verdict).toBe("sobrado");
+    expect(levelAdvice(11, 7).verdict).toBe("over");
   });
   it("pide +1 antes del jefe final", () => {
-    expect(levelAdvice(15, 15, true).verdict).toBe("bajo");
+    expect(levelAdvice(15, 15, true).verdict).toBe("under");
     expect(levelAdvice(16, 15, true).verdict).toBe("ok");
   });
 });

@@ -67,5 +67,5 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![get_state, get_log_path])
         .run(tauri::generate_context!())
-        .expect("error al arrancar ExileAssistant");
+        .expect("failed to start ExileAssistant");
 }

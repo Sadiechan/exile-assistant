@@ -16,9 +16,9 @@ header { display: flex; justify-content: space-between; font-size: 12px; color: 
 #mode.on { color: #e7c46a; }
 h1 { font-size: 18px; margin: 8px 0 4px; color: #f3e3b5; }
 .level { margin: 0 0 8px; font-size: 13px; }
-.level.bajo { color: #e88a6a; }
+.level.under { color: #e88a6a; }
 .level.ok { color: #9ccf8a; }
-.level.sobrado { color: #e7c46a; }
+.level.over { color: #e7c46a; }
 ul { margin: 0 0 8px; padding-left: 18px; }
 li { margin: 2px 0; }
 #rewards li { color: #e7c46a; }
