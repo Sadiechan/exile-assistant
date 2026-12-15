@@ -99,11 +99,11 @@ mod tests {
 
     #[test]
     fn level_up_with_spaces_in_class() {
-        let l = "2026/10/07 12:03:16 721837937 3ef23348 [INFO Client 2008] : SS_FR (Acolyte of Chayula) is now level 98";
+        let l = "2026/10/07 12:03:16 721837937 3ef23348 [INFO Client 2008] : SomeExile (Acolyte of Chayula) is now level 98";
         assert_eq!(
             parse_line(l),
             Some(LogEvent::LevelUp {
-                character: "SS_FR".into(),
+                character: "SomeExile".into(),
                 class: "Acolyte of Chayula".into(),
                 level: 98
             })
