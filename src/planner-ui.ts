@@ -220,15 +220,23 @@ function renderEngine(level: number) {
 }
 
 /** The build and main skill the Gear tab weighs items for. */
-export function focus(): { profile: Profile | null; skill: string | null; state: GameState | null; act: number | null } {
+export function focus(): {
+  profile: Profile | null;
+  skill: string | null;
+  /** Supports the plan puts in that skill now. */
+  supports: string[];
+  state: GameState | null;
+  act: number | null;
+  cls: string | null;
+  ascendancy: string | null;
+} {
   const level = last?.level ?? 1;
-  const skill = plan.length
-    ? currentStep(level)?.rec.mains[0]?.name ?? null
-    : planner
-      ? planner.stages[stageFor(planner, level)].groups.find((g) => g.isMain)?.main.name ?? null
-      : null;
+  const step = plan.length ? currentStep(level) : undefined;
+  const group = !plan.length && planner ? planner.stages[stageFor(planner, level)].groups.find((g) => g.isMain) : undefined;
+  const skill = step ? step.rec.mains[0]?.name ?? null : group?.main.name ?? null;
+  const supports = step ? step.rec.supports.map((s) => s.name) : group?.supports.map((s) => s.name) ?? [];
   const act = last?.area_id ? actOf.get(last.area_id) ?? null : null;
-  return { profile, skill, state: last, act };
+  return { profile, skill, supports, state: last, act, cls: planner?.class || profile?.cls || null, ascendancy: planner?.ascendancy ?? null };
 }
 
 function currentStep(level: number): PlanStep | undefined {

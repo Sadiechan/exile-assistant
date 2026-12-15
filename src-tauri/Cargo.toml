@@ -1,6 +1,6 @@
 [package]
 name = "exile-assistant"
-version = "0.10.0"
+version = "0.11.0"
 description = "Overlay para Path of Exile 2"
 edition = "2021"
 
@@ -22,3 +22,4 @@ poe-log = { path = "../crates/poe-log" }
 pob = { path = "../crates/pob" }
 ureq = "2"
 arboard = { version = "3", default-features = false }
+mlua = { version = "0.12.3", features = ["luajit", "vendored", "serialize"] }

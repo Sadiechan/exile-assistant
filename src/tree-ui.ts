@@ -42,6 +42,39 @@ let refundAt: number | null = null;
 let refundLevel: number | null = null;
 let detourIds = new Set<number>();
 
+/** Points of the plan you chose not to take: left out of the list and of PoB. */
+const SKIPS_KEY = "exile-assistant.tree-skips";
+let skipIds = new Set<number>(loadSkips());
+
+function loadSkips(): number[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(SKIPS_KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x) => typeof x === "number") : [];
+  } catch {
+    return [];
+  }
+}
+
+function setSkip(id: number, on: boolean) {
+  if (on) skipIds.add(id);
+  else skipIds.delete(id);
+  localStorage.setItem(SKIPS_KEY, JSON.stringify([...skipIds]));
+  renderTree(lastLevel);
+  for (const f of treeListeners) f();
+}
+
+const treeListeners: (() => void)[] = [];
+/** Called when you skip a point, so PoB can recalculate. */
+export function onTreeChange(f: () => void) {
+  treeListeners.push(f);
+}
+
+/** The plan without the points you skipped, numbered again. */
+function active(): OrderedPoint[] {
+  if (!skipIds.size) return order;
+  return order.filter((p) => !skipIds.has(p.id)).map((p, i) => ({ ...p, index: i + 1 }));
+}
+
 export function detoursOn(): boolean {
   return localStorage.getItem(DETOURS_KEY) !== "off";
 }
@@ -88,6 +121,13 @@ const KIND_LABEL: Record<string, string> = { keystone: "Keystone", notable: "Not
 
 function pointItem(p: OrderedPoint): HTMLElement {
   const li = el("li", `pt ${p.node.k}${p.detour ? " detour" : ""}`, `${p.index}. ${p.node.n}`);
+  const skip = el("button", "skip", "skip");
+  skip.title = "I'm not taking this point: leave it out of the plan and of the PoB numbers";
+  skip.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setSkip(p.id, true);
+  });
+  li.append(" ", skip);
   const stat = p.node.st?.[0];
   if (KIND_LABEL[p.node.k] && p.node.k !== "attribute") li.append(el("span", "kind", ` ${KIND_LABEL[p.node.k]}`));
   if (p.detour) li.append(el("span", "kind lev", ` leveling · refund at ${refundLevel}`));
@@ -214,7 +254,24 @@ let lastLevel = 1;
 /** Stat lines of the main-tree points you should have at this level. */
 export function allocatedStats(level: number): string[] {
   if (!order.length) return [];
-  return progressAt(order, level, 5, refundAt).allocated.flatMap((p) => p.node.st ?? []);
+  return progressAt(active(), level, 5, refundAt).allocated.flatMap((p) => p.node.st ?? []);
+}
+
+/**
+ * Ascendancy points by character level: two per trial. An estimate, from when
+ * guides do each trial (Act 2, Act 3, late campaign, early maps).
+ */
+export function ascendancyPointsAt(level: number): number {
+  return 2 * [22, 35, 50, 65].filter((l) => level >= l).length;
+}
+
+/** Node ids you should have allocated at this level (main tree and Ascendancy), for PoB. */
+export function allocatedIds(level: number): number[] {
+  if (!order.length) return [];
+  const main = progressAt(active(), level, 5, refundAt).allocated.map((p) => p.id);
+  const ascStart = [...targetIds].find((id) => tree.nodes[id]?.k === "ascStart");
+  const ascPts = asc.slice(0, ascendancyPointsAt(level)).map((p) => p.id);
+  return [...main, ...(ascPts.length && ascStart != null ? [ascStart] : []), ...ascPts];
 }
 
 export function renderTree(level: number) {
@@ -228,8 +285,8 @@ export function renderTree(level: number) {
     $("tree-map").replaceChildren();
     return;
   }
-  const pr = progressAt(order, level, 5, refundAt);
-  const total = order.length - detourIds.size;
+  const pr = progressAt(active(), level, 5, refundAt);
+  const total = active().length - detourIds.size;
   $("tree-title").textContent = `Passive tree · level ${level}`;
   const goal = pr.next[0] ? tree.nodes[pr.next[0].goal] : null;
   const refunded = refundAt != null && pr.points >= refundAt;
@@ -245,6 +302,16 @@ export function renderTree(level: number) {
     (pr.done
       ? `All ${total} points of the build are placed.`
       : `${pr.points} points by now.` + (goal ? ` Heading for ${goal.n}.` : "")) + note;
+  const sum = $("tree-summary");
+  if (skipIds.size) {
+    const undo = el("button", "skip", `undo ${skipIds.size} skipped`);
+    undo.title = [...skipIds].map((id) => tree.nodes[id]?.n ?? id).join(", ");
+    undo.addEventListener("click", () => {
+      skipIds = new Set();
+      setSkip(-1, false);
+    });
+    sum.append(" ", undo);
+  }
   list.replaceChildren(...pr.next.map(pointItem));
   const ascNotables = asc.filter((p) => p.node.k === "notable").map((p) => p.node.n);
   $("tree-asc").textContent = ascNotables.length ? `Ascendancy: ${ascNotables.join(" → ")}` : "";

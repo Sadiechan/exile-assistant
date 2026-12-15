@@ -7,22 +7,90 @@ import gems from "../data/gems.json";
 import modsJson from "../data/mods.json";
 import { computeStats, GEAR_SLOTS, isTwoHanded, SLOT_LABEL, slotFor, type Gear, type GearSlot, type Stats } from "./gear";
 import { fillTemplate, idealStats, parseItem, scoreItem, wantsOf, type Item, type ModDb, type Wants } from "./items";
+import { addGem, parseGem, pobSkills, removeSkill, removeSupport, type MyGems } from "./mygems";
 import { focus, onPlannerChange, setView } from "./planner-ui";
 import { gemIndex, type GemDb } from "./planner";
-import { allocatedStats } from "./tree-ui";
+import { compareItem, deltaParts, planSkillText, pobError, pobStats, setCharacter, statsSummary, type PobCharacter, type PobCompare } from "./pob";
+import { maxGemLevel, resistsAt } from "./stage";
+import { allocatedIds, allocatedStats, onTreeChange } from "./tree-ui";
 
 const mods = modsJson as unknown as ModDb;
 const findGem = gemIndex(gems as GemDb);
 const STORE = "exile-assistant.gear";
+const GEMS_STORE = "exile-assistant.my-gems";
 const $ = (id: string) => document.getElementById(id)!;
 
 /** Saved as item text, so a newer parser reads old saves again. */
 interface Saved {
   slots: Partial<Record<GearSlot, string>>;
-  last?: { slot: GearSlot; text: string; prev?: string; prevOff?: string };
+  last?: { slot: GearSlot; text: string; prev?: string; prevOff?: string; pob?: PobCompare | "pending" };
 }
 
 let saved: Saved = load();
+let myGems: MyGems = loadGems();
+
+function loadGems(): MyGems {
+  try {
+    const g = JSON.parse(localStorage.getItem(GEMS_STORE) ?? "") as MyGems;
+    return Array.isArray(g.skills) ? g : { skills: [], current: 0 };
+  } catch {
+    return { skills: [], current: 0 };
+  }
+}
+
+function storeGems() {
+  localStorage.setItem(GEMS_STORE, JSON.stringify(myGems));
+}
+
+/** Your character for PoB: the planned tree at your level, your gear, and your gems (or the plan's). */
+function character(): PobCharacter | null {
+  const f = focus();
+  if (!f.cls) return null;
+  const level = f.state?.level ?? 1;
+  return {
+    className: f.cls,
+    ascendancy: f.ascendancy ?? undefined,
+    level,
+    nodes: allocatedIds(level),
+    gear: { ...saved.slots },
+    skills: myGems.skills.length ? pobSkills(myGems) : planSkillText(f.skill, f.supports, maxGemLevel(level)),
+    resPenalty: resistsAt({ act: f.act, areaLevel: f.state?.area_level ?? level }).penalty,
+    act: f.act,
+    areaLevel: f.state?.area_level ?? level,
+  };
+}
+
+let syncTimer: ReturnType<typeof setTimeout> | undefined;
+/** Sends the character to PoB (if it changed) and shows its numbers. */
+function syncPob(now = false): Promise<unknown> {
+  const go = () => {
+    clearTimeout(syncTimer);
+    syncTimer = undefined;
+    const c = character();
+    return c ? setCharacter(c).then(() => render()) : Promise.resolve();
+  };
+  if (now) return go();
+  // A pending sync reads the latest state when it runs, so a busy log doesn't keep pushing it back.
+  syncTimer ??= setTimeout(go, 400);
+  return Promise.resolve();
+}
+
+/** A copied gem: a skill becomes your current skill, a support goes into it. */
+function addCopiedGem(text: string): boolean {
+  const gem = parseGem(text, (name) => findGem({ name, gem_id: null, skill_id: null }));
+  if (!gem) return false;
+  if (gem.support && !myGems.skills.length) {
+    setView("gear");
+    render(`Copy the skill gem ${gem.name} goes in first, then its supports.`);
+    return true;
+  }
+  myGems = addGem(myGems, gem);
+  storeGems();
+  setView("gear");
+  render();
+  syncPob();
+  return true;
+}
 
 function load(): Saved {
   try {
@@ -65,6 +133,7 @@ function wants(g: Gear = gear()): { w: Wants | null; skill: string | null; st: S
 
 /** A copied item replaces the one in its slot; the old one is kept for Undo. */
 export function equip(text: string) {
+  if (addCopiedGem(text)) return;
   const item = parseItem(text, mods);
   if (!item) return;
   const current = gear();
@@ -76,14 +145,25 @@ export function equip(text: string) {
     render(`${item.name} isn't a piece of gear the overlay tracks.`);
     return;
   }
+  // PoB first sees the character as it is, then the item in its slot.
+  void syncPob(true);
+  const cmp = compareItem(slot, item.raw);
   const prev = saved.slots[slot];
   const prevOff = slot === "weapon" && isTwoHanded(item) ? saved.slots.offhand : undefined;
   saved.slots[slot] = item.raw;
   if (prevOff) delete saved.slots.offhand;
-  saved.last = { slot, text: item.raw, prev, prevOff };
+  const last: NonNullable<Saved["last"]> = { slot, text: item.raw, prev, prevOff, pob: "pending" };
+  saved.last = last;
   store();
   setView("gear");
   render();
+  void cmp.then((r) => {
+    if (saved.last !== last) return;
+    last.pob = r ?? undefined;
+    store();
+    render();
+    syncPob();
+  });
 }
 
 function undo() {
@@ -95,6 +175,7 @@ function undo() {
   saved.last = undefined;
   store();
   render();
+  syncPob();
 }
 
 function el(tag: string, cls: string | null, text = ""): HTMLElement {
@@ -166,12 +247,80 @@ function lastCard(w: Wants | null): HTMLElement[] {
     }
     box.append(ul);
   }
-  const ch = el("p", "delta", `vs ${prev ? prev.name : "empty slot"}: ${delta(item, prev)}`);
-  box.append(ch);
+  const vs = `vs ${prev ? prev.name : "empty slot"}: `;
+  if (l.pob === "pending") box.append(el("p", "delta", vs + "PoB is calculating…"));
+  else if (l.pob) {
+    const ch = el("p", "delta", vs);
+    ch.title = "Path of Building's numbers for your character with this item, against what you wore";
+    const parts = deltaParts(l.pob);
+    if (!parts.length) ch.append("no change in PoB's numbers");
+    parts.forEach((d, i) => ch.append(...(i ? [", "] : []), el("span", d.good ? "up" : "down", d.text)));
+    box.append(ch);
+  } else box.append(el("p", "delta", vs + delta(item, prev)));
   const btn = el("button", "undo", prev ? `Undo: put ${prev.name} back` : "Undo");
   btn.addEventListener("click", undo);
   box.append(btn);
   return [box];
+}
+
+/** PoB's numbers for your character, when PoB runs (the installed app). */
+function pobLine(): HTMLElement[] {
+  const s = pobStats();
+  const err = pobError();
+  if (!s && !err) return [];
+  const p = el("p", "pob");
+  p.append(el("span", "k", "PoB"), s ? statsSummary(s) : "not available");
+  p.title = s
+    ? "Path of Building's numbers: your gear, your gems, and the planned tree at your level (with your skips)"
+    : `PoB couldn't calculate: ${err}`;
+  return [p];
+}
+
+/** Your skills from copied gems; PoB rates the one marked main. */
+function skillsList(level: number, planSkill: string | null): HTMLElement[] {
+  if (!myGems.skills.length) {
+    return [
+      el(
+        "li",
+        "hint",
+        `Copy (Ctrl+C) your skill gems, then their supports, so PoB counts them.` +
+          (planSkill ? ` Until then it uses ${planSkill} at gem level ${maxGemLevel(level)}.` : ""),
+      ),
+    ];
+  }
+  return myGems.skills.map((s, i) => {
+    const li = el("li", i === myGems.current ? "main" : null);
+    const name = el("span", "k", `${s.main.name} ${s.main.level}${s.main.quality ? `/${s.main.quality}%` : ""}`);
+    name.title = i === myGems.current ? "Main skill: PoB rates this one, and supports you copy go into it" : "Click to make this your main skill";
+    name.addEventListener("click", () => {
+      myGems = { ...myGems, current: i };
+      storeGems();
+      render();
+      syncPob();
+    });
+    li.append(name);
+    s.supports.forEach((g) => {
+      const b = el("button", "gem", g.name);
+      b.title = "Click to take this support out";
+      b.addEventListener("click", () => {
+        myGems = removeSupport(myGems, i, g.name);
+        storeGems();
+        render();
+        syncPob();
+      });
+      li.append(" ", b);
+    });
+    const x = el("button", "gem x", "×");
+    x.title = "Forget this skill";
+    x.addEventListener("click", () => {
+      myGems = removeSkill(myGems, i);
+      storeGems();
+      render();
+      syncPob();
+    });
+    li.append(" ", x);
+    return li;
+  });
 }
 
 function recommendations(g: Gear, st: Stats, w: Wants | null, level: number): string[] {
@@ -204,7 +353,8 @@ function render(note?: string) {
   $("gear-title").textContent = skill ? `Gear for ${skill}` : "Gear";
   $("gear-title").title = "Scores weigh each stat for your main skill, and resistances you are short of count more.";
   $("gear-last").replaceChildren(...(note ? [el("p", "hint", note)] : lastCard(w)));
-  $("gear-stats").replaceChildren(...statsLine(st));
+  $("gear-stats").replaceChildren(...pobLine(), ...statsLine(st));
+  $("gear-skills").replaceChildren(...skillsList(level, skill));
   $("gear-recs").replaceChildren(...recommendations(g, st, w, level).map((r) => el("li", null, r)));
   $("gear-slots").replaceChildren(
     ...GEAR_SLOTS.map((s) => {
@@ -222,8 +372,13 @@ function render(note?: string) {
 }
 
 export async function initGear() {
-  onPlannerChange(() => render());
+  onPlannerChange(() => {
+    render();
+    syncPob();
+  });
+  onTreeChange(() => syncPob());
   render();
+  syncPob();
   try {
     await listen<string>("item-copied", (e) => equip(e.payload));
   } catch {
