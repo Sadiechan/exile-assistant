@@ -4,6 +4,7 @@ import treeJson from "../data/tree.json";
 import type { Profile } from "./engine";
 import { statWeight, templateOf, wantsOf } from "./items";
 import type { Planner } from "./planner";
+import { keystoneNeed, type KeystoneNeed, type NeedStats } from "./needs";
 import {
   forClass,
   orderAscendancy,
@@ -103,10 +104,46 @@ export function onTreeChange(f: () => void) {
   treeListeners.push(f);
 }
 
-/** The plan without the points you skipped, numbered again. */
+/**
+ * Keystones that need your character ready first (Chaos Inoculation needs
+ * Energy Shield gear): held out of the plan and of PoB until PoB's numbers say
+ * you're ready. Your numbers come from the Gear tab's PoB run.
+ */
+let needStats: NeedStats | null = null;
+let needFlatEs = 0;
+let heldIds = new Set<number>();
+
+function needsOf(): { id: number; name: string; need: KeystoneNeed }[] {
+  const out: { id: number; name: string; need: KeystoneNeed }[] = [];
+  for (const p of order) {
+    if (p.node.k !== "keystone" || skipIds.has(p.id) || myTree?.nodes.includes(p.id)) continue;
+    const need = keystoneNeed(p.node.n, needStats, needFlatEs);
+    if (need) out.push({ id: p.id, name: p.node.n, need });
+  }
+  return out;
+}
+
+function updateHeld(): boolean {
+  const next = new Set(needsOf().filter((x) => !x.need.met).map((x) => x.id));
+  const same = next.size === heldIds.size && [...next].every((id) => heldIds.has(id));
+  heldIds = next;
+  return !same;
+}
+
+/** PoB's numbers for your character and the flat Energy Shield on your gear. */
+export function setNeeds(stats: NeedStats | null, flatEs: number) {
+  needStats = stats;
+  needFlatEs = flatEs;
+  if (updateHeld()) {
+    renderTree(lastLevel);
+    for (const f of treeListeners) f();
+  } else renderTree(lastLevel);
+}
+
+/** The plan without the points you skipped or that wait for your gear, numbered again. */
 function active(): OrderedPoint[] {
-  if (!skipIds.size) return order;
-  return order.filter((p) => !skipIds.has(p.id)).map((p, i) => ({ ...p, index: i + 1 }));
+  if (!skipIds.size && !heldIds.size) return order;
+  return order.filter((p) => !skipIds.has(p.id) && !heldIds.has(p.id)).map((p, i) => ({ ...p, index: i + 1 }));
 }
 
 export function detoursOn(): boolean {
@@ -142,6 +179,7 @@ export function setTreePlan(p: Planner | null, profile: Profile | null, leveling
     refundLevel = lv;
   }
   asc = orderAscendancy(tree, p.tree);
+  updateHeld();
 }
 
 function el(tag: string, cls: string | null, text: string): HTMLElement {
@@ -440,7 +478,16 @@ export function renderTree(level: number) {
     });
     sum.append(" ", undo);
   }
-  list.replaceChildren(...pr.next.map(pointItem));
+  const waits = needsOf().filter((x) => !x.need.met);
+  list.replaceChildren(
+    ...pr.next.map(pointItem),
+    ...waits.map((x) => {
+      const li = el("li", "pt keystone held", `Hold ${x.name}`);
+      li.append(el("span", "kind", " Keystone · not yet"), el("div", "stat", x.need.text));
+      li.title = (tree.nodes[x.id]?.st ?? []).join("\n");
+      return li;
+    }),
+  );
   $("tree-asc").replaceChildren(...ascLine(level));
   $("tree-map").replaceChildren(miniMap(new Set(pr.allocated.map((p) => p.id)), pr.next));
 }
