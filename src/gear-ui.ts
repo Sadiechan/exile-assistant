@@ -7,12 +7,12 @@ import gems from "../data/gems.json";
 import modsJson from "../data/mods.json";
 import { computeStats, GEAR_SLOTS, isTwoHanded, SLOT_LABEL, slotFor, type Gear, type GearSlot, type Stats } from "./gear";
 import { fillTemplate, idealStats, parseItem, scoreItem, wantsOf, type Item, type ModDb, type Wants } from "./items";
-import { addGem, gemsFromPob, loadMyGems, MY_GEMS_STORE, parseGem, pobSkills, removeSkill, removeSupport, type MyGems } from "./mygems";
+import { addGem, gemsFromPob, loadMyGems, MY_GEMS_STORE, parseGem, pobSkills, pobSkillText, removeSkill, removeSupport, type MyGems } from "./mygems";
 import { focus, onCharacterImport, onPlannerChange, renderPlanner, setView } from "./planner-ui";
 import { gemIndex, type GemDb, type PobBuild } from "./planner";
 import bases from "../data/bases.json";
 import { pobItemToGame, POB_SLOT } from "./pobitem";
-import { compareItem, deltaParts, planSkillText, pobError, pobStats, pobVersion, setCharacter, statsSummary, type PobCharacter, type PobCompare } from "./pob";
+import { compareItem, deltaParts, rateSkills, planSkillText, pobError, pobStats, pobVersion, setCharacter, statsSummary, type PobCharacter, type PobCompare } from "./pob";
 import { maxGemLevel, resistsAt } from "./stage";
 import { allocatedIds, allocatedStats, ascVariants, onTreeChange, purpleFlames, setMyTree } from "./tree-ui";
 
@@ -423,7 +423,23 @@ function importCharacter(b: PobBuild) {
   setMyTree(tree?.nodes.length ? { level: b.level, nodes: tree.nodes } : null);
   setView("gear");
   render(myGems.skills.length ? undefined : "Your PoB has no skill gems: Ctrl+C each skill gem in the game, then its supports.");
-  syncPob(true);
+  void syncPob(true).then(pickMainSkill);
+}
+
+/** After an import: your main skill is the one that hits bosses hardest in PoB, not a buff. */
+async function pickMainSkill() {
+  if (myGems.skills.length < 2) return;
+  const rates = await rateSkills(myGems.skills.map(pobSkillText));
+  if (!rates) return;
+  let best = myGems.current;
+  rates.forEach((r, i) => {
+    if (r.boss > (rates[best]?.boss ?? 0)) best = i;
+  });
+  if (best === myGems.current || !(rates[best]?.boss > 0)) return;
+  myGems = { ...myGems, current: best };
+  storeGems();
+  render();
+  syncPob();
 }
 
 export async function initGear() {

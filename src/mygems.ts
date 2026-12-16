@@ -121,16 +121,18 @@ interface PobGemLike {
 /**
  * Your gems from a PoB build's skill groups: each enabled group with a skill
  * gem becomes a skill with its supports. `main` (1-based, PoB's main group) is current.
+ * Groups an item grants are left out.
  */
 export function gemsFromPob(
-  groups: { enabled: boolean; gems: PobGemLike[] }[],
+  groups: { enabled: boolean; slot?: string | null; gems: PobGemLike[] }[],
   main: number | null,
   find: (g: PobGemLike) => GemInfo | undefined,
 ): MyGems {
   const skills: MySkill[] = [];
   let current = 0;
   groups.forEach((grp, i) => {
-    if (!grp.enabled) return;
+    // Skills an item grants (the weapon's Dagger Stab) aren't gems you socket.
+    if (!grp.enabled || grp.slot) return;
     const gems = grp.gems.filter((g) => g.enabled);
     const isSupport = (g: PobGemLike) => find(g)?.support ?? /support/i.test(g.name);
     const skill = gems.find((g) => !isSupport(g));

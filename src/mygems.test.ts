@@ -71,6 +71,7 @@ describe("gemsFromPob", () => {
         { enabled: false, gems: [g("Viper Strike")] },
         { enabled: true, gems: [g("Viper Strike"), g("Deadly Poison II"), g("Shroud", false)] },
         { enabled: true, gems: [g("Deadly Poison II")] },
+        { enabled: true, slot: "Weapon 1", gems: [g("Viper Strike")] },
       ],
       3,
       (x) => db[x.name],
