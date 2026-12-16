@@ -14,9 +14,16 @@ local function num(x)
 	return x
 end
 
+-- Hits plus damage over time. PoB's CombinedDPS can leave poison out (Viper
+-- Strike: 54 combined, 183 hit + 609 poison), so take the larger of the two.
+local function damage(o)
+	local full = num(o.FullDPS ~= nil and o.FullDPS > 0 and o.FullDPS or o.CombinedDPS)
+	return math.max(full, num(o.TotalDPS) + num(o.TotalDotDPS))
+end
+
 local function stats(o)
 	return {
-		dps = num(o.FullDPS ~= nil and o.FullDPS > 0 and o.FullDPS or o.CombinedDPS),
+		dps = damage(o),
 		hit = num(o.AverageHit or o.AverageDamage),
 		speed = num(o.Speed),
 		life = num(o.Life), es = num(o.EnergyShield), mana = num(o.Mana), spirit = num(o.Spirit),
