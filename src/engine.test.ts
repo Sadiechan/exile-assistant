@@ -71,9 +71,17 @@ describe("Teyo's Monk without a guide", () => {
   });
 
   it("keeps a final skill that hits softly with leveling gear behind, and says why", () => {
-    const r = recommend(65, prof, db, sk);
+    // Without its Decay core (Herald of Chayula), the build's final skill is judged on PoB's numbers alone.
+    const plain = { ...prof, finalActives: new Set([...prof.finalActives].filter((n) => n !== "Herald of Chayula")) };
+    const r = recommend(65, plain, db, sk);
     expect(r.final?.ready).toBe(false);
     expect(r.final?.why).toMatch(/hits \d+% as hard as/);
+  });
+
+  it("with its Decay core, the final skill that adds Hits is ready", () => {
+    const r = recommend(65, prof, db, sk);
+    expect(r.core?.skill).toBe("Herald of Chayula");
+    expect(r.mains[0].reasons[0]).toMatch(/core/);
   });
 
   it("listens to your own feel ratings", () => {

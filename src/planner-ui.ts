@@ -142,7 +142,7 @@ function line(cls: string | null, ...parts: (string | Node)[]): HTMLElement {
 }
 
 /** The reasons worth reading at a glance; the rest go in the tooltip. */
-const KEY_REASON = /^(PoB|1\.0|players|you |your final|guides use)/;
+const KEY_REASON = /^(PoB|1\.0|players|you |your final|your build's core|guides use|more Hits)/;
 function why(reasons: string[]): HTMLElement {
   const sp = el("span", "why", reasons.filter((r) => KEY_REASON.test(r)).join("; "));
   sp.title = reasons.join("\n");
@@ -174,6 +174,16 @@ function renderEngine(level: number) {
   if (rec.weapon) {
     const base = simBase(rec.weapon.name, level);
     rows.push(line(null, el("span", "k", "Level with"), el("span", "best", `a ${rec.weapon.name}`), " ", el("span", "why", rec.weapon.why + (base ? `. Any ${base} or better.` : "."))));
+  }
+  if (rec.core) {
+    const c = rec.core;
+    const per = c.perHit != null ? `${c.skill} gem level ${c.gemLevel}: ${c.perHit} Decay per Hit` : `${c.skill} gem level ${c.gemLevel}`;
+    const head = line("core", el("span", "k", "Core"), el("span", "best", c.name), " ", el("span", "why", `(${per}; PoB doesn't count it)`));
+    head.title = c.how;
+    rows.push(head);
+    rows.push(line("sub", el("span", "k", "Scales with"), c.scales.join("; ")));
+    if (c.supports.length) rows.push(line("sub", el("span", "k", `${c.skill} supports`), c.supports.join(", ")));
+    rows.push(line("sub", el("span", "k", "Tree"), c.notables.join(", ")));
   }
   if (best) {
     rows.push(line(null, el("span", "k", "Clear with"), el("span", "best", best.name), thumbs(best.name), " ", why(best.reasons)));
@@ -260,8 +270,11 @@ function ratePob(rec: Recommendation, level: number) {
     const top = rows[0]?.r!.boss || 1;
     const head = line("k", "On your character (PoB): boss · clear DPS");
     head.title = "Path of Building with your tree at this level, your gear and your copied gems. Skills that spend Power Charges are counted without them.";
+    // PoB can't see a core like Herald of Chayula's Decay: say so next to its numbers.
+    const blind = rec.core ? [line("sub", `PoB doesn't count ${rec.core.skill}'s Decay: these numbers leave out your build's core.`)] : [];
     pobBox.replaceChildren(
       head,
+      ...blind,
       ...rows.map((x) => {
         const p = line(x.r!.boss >= top * 0.999 ? "best" : null, `${x.name}${x.mine ? " (your gems)" : ""}: `, `${Math.round(x.r!.boss)} · ${Math.round(x.r!.clear)}`);
         p.title = x.text.replace(/  1/g, "");

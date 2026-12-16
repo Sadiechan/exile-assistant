@@ -1,0 +1,455 @@
+{
+  "class": "Monk",
+  "ascendancy": "Acolyte of Chayula",
+  "level": 36,
+  "main_group": 1,
+  "active_skill_set": 1,
+  "skill_sets": [
+    {
+      "title": "",
+      "groups": [
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Into the Breach",
+              "gem_id": "Metadata/Items/Gem/SkillGemAscendancyIntoTheBreach",
+              "skill_id": "IntoTheBreachPlayer",
+              "level": 10,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Harmonic Remnants II",
+              "gem_id": "Metadata/Items/Gem/SupportGemDissipateTwo",
+              "skill_id": "SupportFleetingRemnantsPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Remnant Potency",
+              "gem_id": "Metadata/Items/Gem/SupportGemInterlude",
+              "skill_id": "SupportInterludePlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Herald of Chayula",
+              "gem_id": "Metadata/Items/Gem/SkillGemHeraldOfChayula",
+              "skill_id": "HeraldOfChayulaPlayer",
+              "level": 10,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Armour Explosion",
+              "gem_id": "Metadata/Items/Gem/SupportGemArmourExplosion",
+              "skill_id": "SupportArmourExplosionPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Ignite I",
+              "gem_id": "Metadata/Items/Gems/SupportGemIgnition",
+              "skill_id": "SupportIgnitePlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Shroud",
+              "gem_id": "Metadata/Items/Gems/SkillGemShroud",
+              "skill_id": "ShroudPlayer",
+              "level": 8,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Conceal",
+              "gem_id": "Metadata/Items/Gem/SupportGemConceal",
+              "skill_id": "SupportConcealPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Whispers of the Damned",
+              "gem_id": "Metadata/Items/Gems/SkillGemWhispersOfTheDamned",
+              "skill_id": "WhispersOfTheDamnedPlayer",
+              "level": 8,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Tireless",
+              "gem_id": "Metadata/Items/Gem/SupportGemTireless",
+              "skill_id": "SupportTirelessPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Pestilent Volley",
+              "gem_id": "Metadata/Items/Gems/SkillGemPestilentVolley",
+              "skill_id": "PestilentVolleyPlayer",
+              "level": 8,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Withering Touch",
+              "gem_id": "Metadata/Items/Gems/SupportGemWitheringTouch",
+              "skill_id": "SupportWitheringTouchPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Swift Affliction I",
+              "gem_id": "Metadata/Items/Gem/SupportGemSwiftAffliction",
+              "skill_id": "SupportSwiftAfflictionPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Ethereal Knives",
+              "gem_id": "Metadata/Items/Gems/SkillGemEtherealKnives",
+              "skill_id": "EtherealKnivesPlayer",
+              "level": 8,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Brutality II",
+              "gem_id": "Metadata/Items/Gems/SupportGemBrutalityTwo",
+              "skill_id": "SupportBrutalityPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Retreat I",
+              "gem_id": "Metadata/Items/Gem/SupportGemRetreat",
+              "skill_id": "SupportRetreatPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Viper Strike",
+              "gem_id": "Metadata/Items/Gems/SkillGemViperStrike",
+              "skill_id": "ViperStrikePlayer",
+              "level": 9,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Swift Affliction I",
+              "gem_id": "Metadata/Items/Gem/SupportGemSwiftAffliction",
+              "skill_id": "SupportSwiftAfflictionPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Escalating Poison",
+              "gem_id": "Metadata/Items/Gems/SupportGemComorbidity",
+              "skill_id": "SupportEscalatingPoisonPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Viper's Bite",
+              "gem_id": "Metadata/Items/Gems/SkillGemVipersBite",
+              "skill_id": "VipersBitePlayer",
+              "level": 9,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Swift Affliction II",
+              "gem_id": "Metadata/Items/Gem/SupportGemSwiftAfflictionTwo",
+              "skill_id": "SupportSwiftAfflictionPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Deadly Poison II",
+              "gem_id": "Metadata/Items/Gems/SupportGemDeadlyPoisonTwo",
+              "skill_id": "SupportDeadlyPoisonPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Brutality II",
+              "gem_id": "Metadata/Items/Gems/SupportGemBrutalityTwo",
+              "skill_id": "SupportBrutalityPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Whirling Blades",
+              "gem_id": "Metadata/Items/Gems/SkillGemWhirlingBlades",
+              "skill_id": "WhirlingBladesPlayer",
+              "level": 9,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Rapid Attacks I",
+              "gem_id": "Metadata/Items/Gems/SupportGemMartialTempo",
+              "skill_id": "SupportRapidAttacksPlayer",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            },
+            {
+              "name": "Chain II",
+              "gem_id": "Metadata/Items/Gems/SupportGemChainTwo",
+              "skill_id": "SupportChainPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Jagged Edge",
+              "gem_id": "Metadata/Items/Gems/SkillGemJaggedEdge",
+              "skill_id": "JaggedEdgePlayer",
+              "level": 5,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": null,
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Herald of Chayula",
+              "gem_id": "Metadata/Items/Gem/SkillGemHeraldOfChayula",
+              "skill_id": "HeraldOfChayulaPlayer",
+              "level": 10,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "label": "",
+          "slot": "Weapon 1",
+          "enabled": true,
+          "gems": [
+            {
+              "name": "Dagger Stab",
+              "gem_id": "Metadata/Items/Gem/SkillGemPlayerDefaultDaggerDagger",
+              "skill_id": "MeleeDaggerDaggerPlayer",
+              "level": 10,
+              "quality": 0,
+              "enabled": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "active_tree": 1,
+  "trees": [
+    {
+      "title": "",
+      "nodes": [
+        74,
+        162,
+        722,
+        1347,
+        1420,
+        3419,
+        4157,
+        5186,
+        6800,
+        7054,
+        9050,
+        11252,
+        11604,
+        11771,
+        14446,
+        15975,
+        16387,
+        17088,
+        17366,
+        18970,
+        20429,
+        21142,
+        21336,
+        24475,
+        25070,
+        25971,
+        28797,
+        29361,
+        31765,
+        32438,
+        32771,
+        34168,
+        34817,
+        37691,
+        39911,
+        42750,
+        44683,
+        47569,
+        47976,
+        48198,
+        49220,
+        50098,
+        50587,
+        50635,
+        51741,
+        52395,
+        52980,
+        53941,
+        55088,
+        55149,
+        55829,
+        56045,
+        56453,
+        57821,
+        58022,
+        59538,
+        59759,
+        60184,
+        61196,
+        61403,
+        62841,
+        62984
+      ]
+    }
+  ],
+  "items": [
+    {
+      "slot": "Weapon 1",
+      "text": "Rarity: RARE\nPhoenix Song\nEngraved Knife\nUnique ID: 64bd3abe6ad3aa8897abf7fa3e08907b6eca62fcc37cd6d2869e537289e33324\nItem Level: 27\nQuality: 20\nSockets: S\nRune: Iron Rune\nLevelReq: 27\nImplicits: 3\n{enchant}{rune}16% increased Physical Damage\n{enchant}{rune}Bonded: 20% increased effect of Fully Broken Armour\nDamage of Ambushing Hits with this weapon is Lucky\n{fractured}65% increased Physical Damage\n30% increased Physical Damage\n+155 to Accuracy Rating\n+12% to Critical Damage Bonus\n6% increased Attack Speed\nGrants 2 Life per Enemy Hit"
+    },
+    {
+      "slot": "Weapon 2",
+      "text": "Rarity: RARE\nStorm Impaler\nSimple Dagger\nUnique ID: 97990dc9b238ba319669d936b75f1e0f88b6e1a05a3cb3f668d789fc3c977f41\nItem Level: 26\nQuality: 0\nLevelReq: 16\nImplicits: 0\n46% increased Physical Damage\nAdds 4 to 11 Physical Damage\n20% increased Critical Hit Chance"
+    },
+    {
+      "slot": "Helmet",
+      "text": "Rarity: UNIQUE\nInnsmouth\nShabby Hood\nEvasion: 42\nUnique ID: ee14c6cd43e2b1353966f1368f7dbcc38d0bad6ac54702db5070ea35b2d43cd7\nItem Level: 7\nQuality: 0\nLevelReq: 0\nImplicits: 0\n+23 to Evasion Rating\n25% reduced maximum Mana\n+11% to Cold Resistance\n+18% to Chaos Resistance\n100% increased Mana Regeneration Rate"
+    },
+    {
+      "slot": "Body Armour",
+      "text": "Rarity: UNIQUE\nThe Wanderer\nLeather Vest\nEvasion: 36\nUnique ID: c092dec521d80024dbc92110cf56ff35202e378a5f82496ccbfca89b92d20d35\nItem Level: 80\nQuality: 20\nSockets: S S\nRune: Lesser Body Rune\nRune: Lesser Body Rune\nLevelReq: 0\nImplicits: 3\n{enchant}{rune}+60 to maximum Life\n{enchant}{rune}Bonded: +40 to maximum Life\n{enchant}{rune}Bonded: +40 to maximum Mana\n+130 to Ailment Threshold\n20% increased Experience gain\n1% reduced Experience gained per 5 Player levels\nIgnore all Movement Penalties from Armour\nYou cannot increase the Rarity of Items found\nWayfarer"
+    },
+    {
+      "slot": "Gloves",
+      "text": "Rarity: UNIQUE\nPainter's Servant\nTorn Gloves\nEnergy Shield: 9\nUnique ID: 8c255a374f6caac5446b3cc2f4f05c28b4a80a2a163e8677d7abccc73ed2e260\nItem Level: 80\nQuality: 0\nSockets: S\nRune: None\nLevelReq: 0\nImplicits: 0\nGain 9% of Elemental Damage as Extra Fire Damage\nGain 7% of Elemental Damage as Extra Lightning Damage\nGain 5% of Elemental Damage as Extra Cold Damage\n33% of Elemental Damage Converted to Fire Damage\n33% of Elemental Damage Converted to Lightning Damage\n33% of Elemental Damage Converted to Cold Damage"
+    },
+    {
+      "slot": "Boots",
+      "text": "Rarity: UNIQUE\nSeven-League Step\nFeatherweight Boots\nUnique ID: f4cabcef6e5b00834833d78d860b95d86542b319e6908d81a993ffac364850ab\nItem Level: 80\nQuality: 0\nLevelReq: 0\nImplicits: 0\n40% increased Movement Speed"
+    },
+    {
+      "slot": "Amulet",
+      "text": "Rarity: RARE\nGale Noose\nJade Amulet\nUnique ID: d632e47b14410fc6e653880f87f21e1e3d7d4f3ed1e12cbcfd644703783dd528\nItem Level: 17\nLevelReq: 12\nImplicits: 1\n+10 to Dexterity\n9% increased Spell Damage\n+28 to maximum Life\n+25 to maximum Mana\n+1 to Level of all Spell Skills\n+10 to Strength\n+10% to Fire Resistance"
+    },
+    {
+      "slot": "Ring 1",
+      "text": "Rarity: UNIQUE\nDeath Rush\nEmerald Ring\nUnique ID: 6f0d6d0cf2842ef03f55963e380c8430aea63c98859694c6b1ea9a439dddaab1\nItem Level: 26\nLevelReq: 26\nImplicits: 1\n+143 to Accuracy Rating\n+86 to Accuracy Rating\n+109 to Evasion Rating\nLeech 5% of Physical Attack Damage as Life\nYou gain Onslaught for 4 seconds on Kill"
+    },
+    {
+      "slot": "Ring 2",
+      "text": "Rarity: UNIQUE\nSeed of Cataclysm\nLazuli Ring\nUnique ID: 3d523408aa8903d1d37d9b1b099511f51fd649efc65430c413f03027de865d88\nItem Level: 81\nLevelReq: 0\nImplicits: 1\n+27 to maximum Mana\n36% increased Critical Hit Chance for Spells\n5% reduced Critical Spell Damage Bonus per Critical Hit you've dealt with Spells Recently\n+17% to Chaos Resistance\n10% increased Mana Cost of Skills\n27% chance for Spell Damage with Critical Hits to be Lucky"
+    },
+    {
+      "slot": "Belt",
+      "text": "Rarity: RARE\nCataclysm Girdle\nWide Belt\nCharm Slots: 1\nUnique ID: 2e9d95ed9b8e77a628b8c2025272a8ad4368eb658287869f521cca75490516e7\nItem Level: 16\nLevelReq: 14\nImplicits: 2\nHas 1 Charm Slot\n29% increased Flask Charges gained\n13% increased Flask Life Recovery rate\n1.3 Life Regeneration per second\n5% increased Charm Charges gained\nFlasks gain 0.4 charges per Second"
+    },
+    {
+      "slot": "Charm 1",
+      "text": "Rarity: MAGIC\nInvestigator's Sapphire Charm of the Wide\nUnique ID: 8e9fe5768ff67f49cab1191ab07d46f4d3f62f96be083f2ef950cec018d5be0d\nItem Level: 6\nQuality: 0\nLevelReq: 5\nImplicits: 1\nUsed when you take Cold damage from a Hit\n20% increased Duration\n27% increased maximum Charges"
+    },
+    {
+      "slot": "Flask 1",
+      "text": "Rarity: NORMAL\nGiant Life Flask\nUnique ID: 532abe659962ed46b5e8ca3348a40370c3ba05a26c03be7598dc5a76d99d5ecc\nItem Level: 25\nQuality: 0\nLevelReq: 23\nImplicits: 0"
+    },
+    {
+      "slot": "Flask 2",
+      "text": "Rarity: NORMAL\nColossal Mana Flask\nUnique ID: e9e0f6d8669f50c59c1d79eeb8082e0796f9c616b707134156010dd4c28a06f0\nItem Level: 31\nQuality: 0\nLevelReq: 30\nImplicits: 0"
+    }
+  ],
+  "notes": ""
+}
