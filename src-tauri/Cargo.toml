@@ -1,6 +1,6 @@
 [package]
 name = "exile-assistant"
-version = "0.11.2"
+version = "0.11.3"
 description = "Overlay para Path of Exile 2"
 edition = "2021"
 
