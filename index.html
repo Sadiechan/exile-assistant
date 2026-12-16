@@ -39,10 +39,10 @@
         <p id="build-next" class="next-gems"></p>
         <form id="build-import">
           <select id="build-files" title="Builds saved with the in-game Build Planner"></select>
-          <textarea id="build-code" rows="3" placeholder="Paste a Path of Building code, a pobb.in, maxroll or poe.ninja link, or the contents of a .build file"></textarea>
+          <textarea id="build-code" rows="3" placeholder="Paste your PoB code or pobb.in link (your character), or a maxroll or poe.ninja link or .build file (the build to aim for), then Enter"></textarea>
           <div class="row">
-            <button type="submit" title="The build you are aiming for">Import build</button>
-            <button type="button" id="import-me" title="Your character now (PoB code or pobb.in link): replaces your gear, gems, tree and the old build">Import my character</button>
+            <button type="submit" title="Your PoB code or pobb.in link: replaces your gear, gems and tree with your character now. A maxroll, poe.ninja or mobalytics link, or a .build file: the build you aim for.">Import</button>
+            <button type="button" id="import-target" class="minor" title="Only the build you aim for: keeps your gear, gems and tree (for a guide shared as a PoB code)">Only as goal</button>
             <span id="build-error"></span>
           </div>
         </form>
