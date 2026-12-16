@@ -425,7 +425,11 @@ function importCharacter(b: PobBuild) {
   const tree = b.trees[b.active_tree - 1] ?? b.trees[0];
   setMyTree(tree?.nodes.length ? { level: b.level, nodes: tree.nodes } : null);
   setView("gear");
-  render(myGems.skills.length ? undefined : "Your PoB has no skill gems: Ctrl+C each skill gem in the game, then its supports.");
+  render(
+    myGems.skills.length
+      ? `Imported your character (level ${b.level}): ${myGems.skills.length} skills, ${Object.keys(slots).length} items and your tree replace the old ones.`
+      : "Your PoB has no skill gems: Ctrl+C each skill gem in the game, then its supports.",
+  );
   void syncPob(true).then(pickMainSkill);
 }
 

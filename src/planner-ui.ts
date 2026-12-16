@@ -455,11 +455,16 @@ async function importCharacter() {
   err.textContent = "Importing…";
   try {
     const build = await invoke<PobBuild>("import_build", { input });
+    // Gear, gems and tree first: if any of it fails, the old build stays and you see why.
+    for (const f of characterListeners) f(build);
     ratings = {};
     localStorage.removeItem(FEEL_STORE);
     save({ kind: "pob", build });
-    for (const f of characterListeners) f(build);
     loaded();
+    const set = build.skill_sets[build.active_skill_set - 1] ?? build.skill_sets[0];
+    const groups = (set?.groups ?? []).filter((g) => g.enabled && !g.slot).length;
+    const tree = build.trees[build.active_tree - 1] ?? build.trees[0];
+    $("build-error").textContent = `Imported your character: level ${build.level}, ${groups} skill groups, ${build.items?.length ?? 0} items, ${tree?.nodes.length ?? 0} tree points. Old gems and gear replaced.`;
   } catch (x) {
     err.textContent = x instanceof Error ? x.message : String(x);
   }
