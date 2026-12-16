@@ -14,7 +14,8 @@ import bases from "../data/bases.json";
 import { pobItemToGame, POB_SLOT } from "./pobitem";
 import { compareItem, deltaParts, rateSkills, planSkillText, pobError, pobStats, pobVersion, setCharacter, statsSummary, type PobCharacter, type PobCompare } from "./pob";
 import { maxGemLevel, resistsAt } from "./stage";
-import { allocatedIds, allocatedStats, ascVariants, onTreeChange, purpleFlames, setMyTree } from "./tree-ui";
+import { allocatedIds, allocatedStats, ascVariants, onTreeChange, purpleFlames, setMyTree, setNeeds } from "./tree-ui";
+import { gearFlatEs } from "./needs";
 
 const mods = modsJson as unknown as ModDb;
 const findGem = gemIndex(gems as GemDb);
@@ -64,8 +65,10 @@ function syncPob(now = false): Promise<unknown> {
     const c = character();
     if (!c) return Promise.resolve();
     const v = pobVersion();
-    return setCharacter(c).then(() => {
+    return setCharacter(c).then((st) => {
       render();
+      // Keystones that wait for your gear (Chaos Inoculation) check these numbers.
+      setNeeds(st, gearFlatEs(Object.values(c.gear).filter((x): x is string => !!x)));
       // The Build tab rates skills on this character: it needs the new one.
       if (pobVersion() !== v) renderPlanner();
     });
