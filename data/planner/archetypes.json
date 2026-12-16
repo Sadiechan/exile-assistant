@@ -1,0 +1,38 @@
+{
+  "_about": "What makes a build strong when it isn't the main skill's own damage, mostly an Ascendancy mechanic that Path of Building doesn't calculate. When a build has the core skill, the planner recommends around it: skills and supports that feed the core, and how to scale it. Hand-written from the sources; to update, change an entry and its sources.",
+  "archetypes": [
+    {
+      "id": "chayula-decay",
+      "name": "Decay (Herald of Chayula)",
+      "core": "Herald of Chayula",
+      "grantedBy": "Herald of the Dreamer (Acolyte of Chayula)",
+      "from": 33,
+      "how": "Every non-Herald attack Hit adds flat Decay to the enemy (from the Herald's gem level, not your weapon). Dreamer's Wrath or a kill consumes it: 1 Chaos damage per Decay, chained up to 20 explosions. Path of Building does not calculate it.",
+      "scales": [
+        "Herald of Chayula gem level: Decay per Hit",
+        "Number of Hits, not damage per Hit: chains, forks, ricochets and wall bounces each count",
+        "Decay inflicted (Apostle of Decay) and Chaos damage (Pure Chaos, Herald damage)",
+        "Less enemy Chaos resistance: Despair, later Blasphemy"
+      ],
+      "decayPerHit": [4, 5, 7, 10, 12, 15, 18, 21, 25, 29, 34, 39, 45, 51, 58, 66, 75, 85, 95, 108, 121, 136, 153, 173, 194, 218, 244, 274, 308, 346],
+      "hitSkills": {
+        "Whirling Blades": "clear: its blades chain and ricochet, every bounce a Hit that adds Decay",
+        "Blade Vortex": "bosses: blades keep hitting while you set up, aim for about 20 before you detonate"
+      },
+      "hitSupports": ["Chain II", "Fork", "Ricochet I", "Rapid Attacks I", "Impale"],
+      "coreSupports": ["Deadly Herald", "Magnified Area I", "Chaos Attunement"],
+      "setup": {
+        "Shroud": "attack from stealth: Whirling Blades throws more projectiles, and you detonate from it",
+        "Despair": "curse before you detonate: less Chaos resistance on the boss",
+        "Whispers of the Damned": "before Despair in the boss setup",
+        "War Banner": "last step of the boss setup, then stealth and Dreamer's Wrath"
+      },
+      "notables": ["Apostle of Decay", "Necrolyte", "Pure Chaos", "Herald of the Dreamer"],
+      "sources": [
+        { "title": "Maxroll: Moxsy's Decay Stacking Chayula (1.0)", "url": "https://maxroll.gg/poe2/planner/721fh10j", "updated": "2026-12-15" },
+        { "title": "ConquestCapped: Acolyte of Decay build (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/acolyte-of-decay-build/", "updated": "2026-12" },
+        { "title": "Path of Building PoE2: Herald of Chayula gem data (Decay per Hit by level)", "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2", "updated": "3d6df1a" }
+      ]
+    }
+  ]
+}

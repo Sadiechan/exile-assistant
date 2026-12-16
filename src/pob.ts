@@ -167,6 +167,8 @@ export interface SkillRate {
   /** DPS on normal monsters and on a boss, PoB's own numbers for your character. */
   clear: number;
   boss: number;
+  /** Attacks or casts per second on the boss. */
+  speed?: number;
 }
 
 /** Clear and boss DPS of each skill (PoB socket group text) on your character. */

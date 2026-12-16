@@ -8,6 +8,7 @@
 import metaJson from "../data/planner/leveling-meta.json";
 import powerJson from "../data/skill-power.json";
 import simJson from "../data/planner/leveling-sim.json";
+import archetypeJson from "../data/planner/archetypes.json";
 import { gemIndex, unlockOf, type GemDb, type GemInfo, type Planner } from "./planner";
 import { maxGemLevel } from "./stage";
 
@@ -33,6 +34,33 @@ export interface LevelingMeta {
 export const META = metaJson as unknown as LevelingMeta;
 
 /** Per gem level numbers from PoB, from data/skill-power.json (levels 1 to 20). */
+/** What a build's strength comes from when it isn't the main skill's damage: data/planner/archetypes.json. */
+export interface Archetype {
+  id: string;
+  name: string;
+  /** The skill the build is built around (granted by the Ascendancy). */
+  core: string;
+  grantedBy: string;
+  /** Character level guides switch to it. */
+  from: number;
+  how: string;
+  scales: string[];
+  /** Decay (or the core's own number) per Hit, by the core gem's level, from 1. */
+  decayPerHit?: number[];
+  /** Skills that feed the core, with why. */
+  hitSkills: Record<string, string>;
+  hitSupports: string[];
+  coreSupports: string[];
+  setup: Record<string, string>;
+  notables: string[];
+}
+export const ARCHETYPES = (archetypeJson as unknown as { archetypes: Archetype[] }).archetypes;
+
+/** The archetype your final build is built around, if any. */
+export function archetypeOf(prof: Profile): Archetype | null {
+  return ARCHETYPES.find((a) => prof.finalActives.has(a.core)) ?? null;
+}
+
 export interface SkillPower {
   /** Attacks: damage multiplier of a hit ("140% of base"). */
   mult?: number[];
@@ -175,6 +203,8 @@ export interface Recommendation {
   final?: { name: string; ready: boolean; why: string };
   /** Weapon to level with when the best skill needs one your final build doesn't use. */
   weapon?: { name: string; why: string };
+  /** The build's core (an Ascendancy mechanic PoB doesn't calculate), once guides switch to it. */
+  core?: { name: string; skill: string; how: string; scales: string[]; gemLevel: number; perHit?: number; hits: string[]; supports: string[]; notables: string[] };
 }
 
 export interface PlanStep {
@@ -546,6 +576,17 @@ export function recommend(level: number, prof: Profile, gems: GemDb, skills: Ski
       p.reasons.push(mine > 0 ? "you liked it" : "you said it feels bad");
     }
   }
+  // The build's core: PoB doesn't see it, so skills that feed it go first once guides switch to it.
+  const arch = archetypeOf(prof);
+  const coreOn = !!arch && level >= arch.from && all.some((g) => g.name === arch.core && !g.support);
+  const coreHits = (name: string) => coreOn && !!arch!.hitSkills[name];
+  if (coreOn) {
+    for (const p of byName.values()) {
+      if (!coreHits(p.name)) continue;
+      p.score += 80;
+      p.reasons.unshift(`your build's core (${arch!.core}): ${arch!.hitSkills[p.name]}`);
+    }
+  }
   // A final skill no guide levels with must also hit as hard, by PoB's numbers,
   // as the skills guides use: until then it waits.
   const metaPicks = [...byName.values()].filter((p) => META.skills[p.name] && META.skills[p.name].rating !== "setup" && strength.has(p.name));
@@ -554,7 +595,7 @@ export function recommend(level: number, prof: Profile, gems: GemDb, skills: Ski
     const ri = p.reasons.indexOf("your final skill, ready now");
     const st = strength.get(p.name);
     const leveler = META.skills[p.name] && META.skills[p.name].rating !== "setup";
-    if (ri < 0 || leveler || !bestMeta || st == null) continue;
+    if (ri < 0 || leveler || !bestMeta || st == null || coreHits(p.name)) continue;
     const ratio = st / strength.get(bestMeta.name)!;
     if (ratio >= WEAK_FINAL) continue;
     // PoB runs every skill with a white weapon and no passives: a final skill
@@ -646,6 +687,17 @@ export function recommend(level: number, prof: Profile, gems: GemDb, skills: Ski
         taken.add(famOf(r.name));
       }
     }
+    // Supports that add Hits feed the core before anything that only adds damage.
+    if (coreHits(mains[0].name)) {
+      const feeds = arch!.hitSupports
+        .map((n) => all.find((g) => g.name === n && g.support))
+        .filter((g): g is GemInfo => !!g && unlocked(g) && !!g.skillId && !!skills[g.skillId] && canSupport(skills[g.skillId], main))
+        .map((g) => pick(g.name, `more Hits, more ${arch!.core} Decay`));
+      const fams = new Set(feeds.map((f) => famOf(f.name)));
+      supports = [...feeds, ...supports.filter((x) => !fams.has(famOf(x.name)))].slice(0, sockets);
+      taken.clear();
+      for (const x of supports) taken.add(famOf(x.name));
+    }
     supportAlts = [
       ...pobBoss.filter((n) => !clunky(n)).map((n) => pick(n, "PoB's pick for bosses")),
       ...ranked.filter((r) => !taken.has(famOf(r.name)) && !pobBoss.includes(r.name) && !clunky(r.name)),
@@ -667,8 +719,21 @@ export function recommend(level: number, prof: Profile, gems: GemDb, skills: Ski
     }
   }
 
+  // With the core on, bosses are about stacking Hits before you detonate.
+  if (coreOn) {
+    const other = Object.keys(arch!.hitSkills).find((n) => n !== mains[0]?.name && all.some((g) => g.name === n && !g.support && g.tier > 0 && unlocked(g)));
+    // PoB's own boss pick doesn't see the core: no other suggestion until one feeds it.
+    boss = other ? { name: other, why: arch!.hitSkills[other], supports: [] } : undefined;
+  }
+
   // Setup skills: what guides pair with the main skill, when you can cut them.
   const setup: Recommendation["setup"] = [];
+  if (coreOn) {
+    for (const [name, why] of Object.entries(arch!.setup)) {
+      const g = all.find((x) => x.name === name && !x.support && x.tier > 0);
+      if (g && unlocked(g)) setup.push({ name, why });
+    }
+  }
   const pairs = mains[0] ? META.skills[mains[0].name]?.pairs ?? {} : {};
   for (const [name, why] of Object.entries(pairs)) {
     const g = all.find((x) => x.name === name && !x.support && x.tier > 0);
@@ -685,7 +750,21 @@ export function recommend(level: number, prof: Profile, gems: GemDb, skills: Ski
   }
   const spirit = (META.classes[prof.cls]?.spirit ?? []).filter((x) => x.from <= level).map((x) => ({ name: x.name, why: x.note }));
 
-  return { level, sockets, mains, supports, supportAlts, weapon, final, boss, setup: setup.slice(0, 3), spirit };
+  let core: Recommendation["core"];
+  if (coreOn) {
+    core = {
+      name: arch!.name,
+      skill: arch!.core,
+      how: arch!.how,
+      scales: arch!.scales,
+      gemLevel,
+      perHit: arch!.decayPerHit?.[gemLevel - 1],
+      hits: Object.keys(arch!.hitSkills),
+      supports: arch!.coreSupports.filter((n) => all.some((g) => g.name === n && g.support && unlocked(g))),
+      notables: arch!.notables,
+    };
+  }
+  return { level, sockets, mains, supports, supportAlts, weapon, final, boss, setup: setup.slice(0, coreOn ? 4 : 3), spirit, core };
 }
 
 const key = (r: Recommendation) => [r.mains[0]?.name, r.boss?.name, ...r.supports.map((s) => s.name).sort()].join("|");
