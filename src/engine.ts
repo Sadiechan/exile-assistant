@@ -204,7 +204,7 @@ export interface Recommendation {
   /** Weapon to level with when the best skill needs one your final build doesn't use. */
   weapon?: { name: string; why: string };
   /** The build's core (an Ascendancy mechanic PoB doesn't calculate), once guides switch to it. */
-  core?: { name: string; skill: string; how: string; scales: string[]; gemLevel: number; perHit?: number; supports: string[]; notables: string[] };
+  core?: { name: string; skill: string; how: string; scales: string[]; gemLevel: number; perHit?: number; hits: string[]; supports: string[]; notables: string[] };
 }
 
 export interface PlanStep {
@@ -759,6 +759,7 @@ export function recommend(level: number, prof: Profile, gems: GemDb, skills: Ski
       scales: arch!.scales,
       gemLevel,
       perHit: arch!.decayPerHit?.[gemLevel - 1],
+      hits: Object.keys(arch!.hitSkills),
       supports: arch!.coreSupports.filter((n) => all.some((g) => g.name === n && g.support && unlocked(g))),
       notables: arch!.notables,
     };
