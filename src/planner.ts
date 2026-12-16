@@ -29,6 +29,8 @@ export interface PobBuild {
   skill_sets: { title: string; groups: PobGroup[] }[];
   active_tree: number;
   trees: { title: string; nodes: number[] }[];
+  /** Equipped items, by PoB slot name, in PoB's item text. */
+  items?: { slot: string; text: string }[];
   notes: string;
 }
 

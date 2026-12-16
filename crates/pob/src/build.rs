@@ -2,7 +2,7 @@ use crate::Error;
 use roxmltree::{Document, Node};
 use serde::Serialize;
 
-/// What the planner needs from a PoB build. Items and config are skipped.
+/// What the planner needs from a PoB build. Config is skipped.
 #[derive(Debug, Clone, Serialize, PartialEq)]
 pub struct Build {
     pub class: String,
@@ -15,7 +15,16 @@ pub struct Build {
     pub skill_sets: Vec<SkillSet>,
     pub active_tree: usize,
     pub trees: Vec<TreeSpec>,
+    /// What the character wears in PoB's active item set, in PoB's own item text.
+    pub items: Vec<EquippedItem>,
     pub notes: String,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct EquippedItem {
+    /// PoB's slot name: "Weapon 1", "Body Armour", "Ring 2"...
+    pub slot: String,
+    pub text: String,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -89,6 +98,27 @@ fn group(n: Node) -> SkillGroup {
     }
 }
 
+/// Items in the active item set's slots. Older builds keep the slots straight under <Items>.
+fn equipped(items: Node) -> Vec<EquippedItem> {
+    let text: std::collections::HashMap<&str, &str> = children(items, "Item")
+        .filter_map(|i| Some((i.attribute("id")?, i.text()?.trim())))
+        .collect();
+    let active = items.attribute("activeItemSet");
+    let set = children(items, "ItemSet").find(|s| s.attribute("id") == active);
+    let slots: Vec<Node> = match set {
+        Some(s) => children(s, "Slot").collect(),
+        None => children(items, "Slot").collect(),
+    };
+    slots
+        .into_iter()
+        .filter_map(|s| {
+            let id = s.attribute("itemId").filter(|&id| id != "0")?;
+            let t = text.get(id).filter(|t| !t.is_empty())?;
+            Some(EquippedItem { slot: attr(s, "name")?, text: (*t).to_owned() })
+        })
+        .collect()
+}
+
 /// Parses build XML, as returned by [`crate::decode`].
 pub fn parse_xml(xml: &str) -> Result<Build, Error> {
     let doc = Document::parse(xml).map_err(|e| Error::BadXml(e.to_string()))?;
@@ -140,6 +170,8 @@ pub fn parse_xml(xml: &str) -> Result<Build, Error> {
         active_tree = active.clamp(1, trees.len().max(1));
     }
 
+    let items = child(root, "Items").map(equipped).unwrap_or_default();
+
     let notes = child(root, "Notes")
         .and_then(|n| n.text())
         .unwrap_or("")
@@ -155,6 +187,7 @@ pub fn parse_xml(xml: &str) -> Result<Build, Error> {
         skill_sets,
         active_tree,
         trees,
+        items,
         notes,
     })
 }

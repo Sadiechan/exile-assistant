@@ -68,3 +68,15 @@ fn rejects_non_builds() {
     assert!(pob::parse_xml("<html/>").is_err());
     assert!(pob::parse_code(&pob::encode("<PathOfBuilding2/>")).is_err());
 }
+
+#[test]
+fn reads_equipped_items() {
+    let b = pob::parse_code(include_str!("fixtures/teyo_lvl35.txt")).unwrap();
+    assert_eq!(b.level, 35);
+    let slot = |s: &str| b.items.iter().find(|i| i.slot == s).map(|i| i.text.as_str());
+    assert!(slot("Weapon 1").unwrap().contains("Engraved Knife"));
+    assert!(slot("Weapon 2").unwrap().contains("Simple Dagger"));
+    assert!(slot("Body Armour").unwrap().starts_with("Rarity: UNIQUE\nThe Wanderer"));
+    assert_eq!(slot("Boots"), None);
+    assert_eq!(b.items.len(), 12);
+}

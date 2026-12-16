@@ -7,12 +7,14 @@ import gems from "../data/gems.json";
 import modsJson from "../data/mods.json";
 import { computeStats, GEAR_SLOTS, isTwoHanded, SLOT_LABEL, slotFor, type Gear, type GearSlot, type Stats } from "./gear";
 import { fillTemplate, idealStats, parseItem, scoreItem, wantsOf, type Item, type ModDb, type Wants } from "./items";
-import { addGem, loadMyGems, MY_GEMS_STORE, parseGem, pobSkills, removeSkill, removeSupport, type MyGems } from "./mygems";
-import { focus, onPlannerChange, renderPlanner, setView } from "./planner-ui";
-import { gemIndex, type GemDb } from "./planner";
+import { addGem, gemsFromPob, loadMyGems, MY_GEMS_STORE, parseGem, pobSkills, removeSkill, removeSupport, type MyGems } from "./mygems";
+import { focus, onCharacterImport, onPlannerChange, renderPlanner, setView } from "./planner-ui";
+import { gemIndex, type GemDb, type PobBuild } from "./planner";
+import bases from "../data/bases.json";
+import { pobItemToGame, POB_SLOT } from "./pobitem";
 import { compareItem, deltaParts, planSkillText, pobError, pobStats, pobVersion, setCharacter, statsSummary, type PobCharacter, type PobCompare } from "./pob";
 import { maxGemLevel, resistsAt } from "./stage";
-import { allocatedIds, allocatedStats, ascVariants, onTreeChange, purpleFlames } from "./tree-ui";
+import { allocatedIds, allocatedStats, ascVariants, onTreeChange, purpleFlames, setMyTree } from "./tree-ui";
 
 const mods = modsJson as unknown as ModDb;
 const findGem = gemIndex(gems as GemDb);
@@ -123,11 +125,13 @@ function currentStats(g: Gear): Stats {
 function wants(g: Gear = gear()): { w: Wants | null; skill: string | null; st: Stats } {
   const f = focus();
   const st = currentStats(g);
-  if (!f.profile) return { w: null, skill: f.skill, st };
-  const tags = f.skill ? findGem({ name: f.skill, gem_id: null, skill_id: null })?.tags : undefined;
+  // The skill you really use (your gems), else the one the plan suggests.
+  const skill = myGems.skills[myGems.current]?.main.name ?? f.skill;
+  if (!f.profile) return { w: null, skill, st };
+  const tags = skill ? findGem({ name: skill, gem_id: null, skill_id: null })?.tags : undefined;
   const w = wantsOf(f.profile, tags);
   w.needs = new Set((["fire", "cold", "lightning"] as const).filter((r) => st.resists[r] < 75));
-  return { w, skill: f.skill, st };
+  return { w, skill, st };
 }
 
 /** A copied item replaces the one in its slot; the old one is kept for Undo. */
@@ -402,12 +406,33 @@ function slotCell(s: GearSlot, item: Item | undefined, w: Wants | null): HTMLEle
   return cell;
 }
 
+/** Your character from PoB: its gear, gems and tree replace what the overlay had. */
+function importCharacter(b: PobBuild) {
+  const slots: Saved["slots"] = {};
+  for (const it of b.items ?? []) {
+    const slot = POB_SLOT[it.slot];
+    const text = slot ? pobItemToGame(it.text, bases) : null;
+    if (slot && text) slots[slot] = text;
+  }
+  saved = { slots };
+  store();
+  const set = b.skill_sets[b.active_skill_set - 1] ?? b.skill_sets[0];
+  myGems = gemsFromPob(set?.groups ?? [], b.main_group, findGem);
+  storeGems();
+  const tree = b.trees[b.active_tree - 1] ?? b.trees[0];
+  setMyTree(tree?.nodes.length ? { level: b.level, nodes: tree.nodes } : null);
+  setView("gear");
+  render(myGems.skills.length ? undefined : "Your PoB has no skill gems: Ctrl+C each skill gem in the game, then its supports.");
+  syncPob(true);
+}
+
 export async function initGear() {
   onPlannerChange(() => {
     render();
     syncPob();
   });
   onTreeChange(() => syncPob());
+  onCharacterImport(importCharacter);
   render();
   syncPob();
   try {
