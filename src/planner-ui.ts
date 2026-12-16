@@ -399,8 +399,26 @@ function loaded() {
 }
 
 /** Pasted text: a Build Planner file (JSON) or a PoB code or link. */
-async function importBuild(e: Event) {
+/** A guide's planner (maxroll, poe.ninja, mobalytics) or a .build file: a build to aim for, not your character. */
+export function isGuide(input: string): boolean {
+  return input.startsWith("{") || /^https?:\/\/(www\.)?(maxroll\.gg|poe\.ninja|mobalytics\.gg)\//i.test(input);
+}
+
+/**
+ * One Import for everything: a guide link or .build file becomes the build
+ * you aim for; a PoB code or pobb.in link is your character and replaces your
+ * gear, gems and tree.
+ */
+async function importAny(e: Event) {
   e.preventDefault();
+  const input = ($("build-code") as HTMLTextAreaElement).value.trim();
+  if (!input) return;
+  if (isGuide(input)) await importBuild();
+  else await importCharacter();
+}
+
+/** The build you aim for, leaving your gear, gems and tree as they are. */
+async function importBuild() {
   const input = ($("build-code") as HTMLTextAreaElement).value.trim();
   const err = $("build-error");
   err.textContent = "Importing…";
@@ -496,8 +514,8 @@ export function switchView() {
 }
 
 export function initPlanner() {
-  $("build-import").addEventListener("submit", importBuild);
-  $("import-me").addEventListener("click", importCharacter);
+  $("build-import").addEventListener("submit", importAny);
+  $("import-target").addEventListener("click", () => void importBuild());
   $("build-files").addEventListener("change", loadFile);
   document.querySelectorAll<HTMLElement>("#tabs span").forEach((t) =>
     t.addEventListener("click", () => setView(t.dataset.view as View)),
