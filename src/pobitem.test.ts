@@ -66,3 +66,8 @@ Implicits: 0
     expect(pobItemToGame("not an item", bases)).toBeNull();
   });
 });
+
+it("knows the bases only uniques use", () => {
+  const t = pobItemToGame("Rarity: UNIQUE\nSeven-League Step\nFeatherweight Boots\nItem Level: 80\nImplicits: 0\n40% increased Movement Speed", bases)!;
+  expect(t.split("\n")[0]).toBe("Item Class: Boots");
+});
