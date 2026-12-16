@@ -393,6 +393,36 @@ async function importBuild(e: Event) {
   }
 }
 
+const characterListeners: ((b: PobBuild) => void)[] = [];
+/** Called when you import your own character: the Gear tab takes its gear, gems and tree. */
+export function onCharacterImport(f: (b: PobBuild) => void) {
+  characterListeners.push(f);
+}
+
+/**
+ * Your character as it is now, from a PoB code or link: it replaces the old
+ * build, gear, gems, tree and thumbs, and becomes the build the advice starts from.
+ */
+async function importCharacter() {
+  const input = ($("build-code") as HTMLTextAreaElement).value.trim();
+  const err = $("build-error");
+  if (input.startsWith("{")) {
+    err.textContent = "Import your character from Path of Building: paste its code or a pobb.in link.";
+    return;
+  }
+  err.textContent = "Importing…";
+  try {
+    const build = await invoke<PobBuild>("import_build", { input });
+    ratings = {};
+    localStorage.removeItem(FEEL_STORE);
+    save({ kind: "pob", build });
+    for (const f of characterListeners) f(build);
+    loaded();
+  } catch (x) {
+    err.textContent = x instanceof Error ? x.message : String(x);
+  }
+}
+
 /** Fills the list of Build Planner files from the game's folder. */
 async function refreshFiles() {
   const sel = $("build-files") as HTMLSelectElement;
@@ -443,6 +473,7 @@ export function switchView() {
 
 export function initPlanner() {
   $("build-import").addEventListener("submit", importBuild);
+  $("import-me").addEventListener("click", importCharacter);
   $("build-files").addEventListener("change", loadFile);
   document.querySelectorAll<HTMLElement>("#tabs span").forEach((t) =>
     t.addEventListener("click", () => setView(t.dataset.view as View)),

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import gems from "../data/gems.json";
-import { addGem, family, parseGem, pobSkills, pobSkillText, removeSkill, type MyGems } from "./mygems";
-import { gemIndex, type GemDb } from "./planner";
+import { addGem, family, gemsFromPob, parseGem, pobSkills, pobSkillText, removeSkill, type MyGems } from "./mygems";
+import { gemIndex, type GemDb, type GemInfo } from "./planner";
 
 const idx = gemIndex(gems as GemDb);
 const find = (name: string) => idx({ name, gem_id: null, skill_id: null });
@@ -54,5 +54,29 @@ describe("gem copies", () => {
   it("writes PoB socket groups", () => {
     expect(pobSkillText({ main: { name: "Spark", level: 5, quality: 0 }, supports: [] })).toBe("Spark 5/0  1");
     expect(family("Magnified Area II")).toBe(family("Magnified Area I"));
+  });
+});
+
+describe("gemsFromPob", () => {
+  const db: Record<string, GemInfo> = {
+    "Viper Strike": { name: "Viper Strike", type: "Active", support: false, tier: 1, tags: [], attribute: "dex" },
+    "Deadly Poison II": { name: "Deadly Poison II", type: "Support", support: true, tier: 1, tags: [], attribute: "dex" },
+    Shroud: { name: "Shroud", type: "Active", support: false, tier: 1, tags: [], attribute: "dex" },
+  };
+  const g = (name: string, enabled = true) => ({ name, gem_id: null, skill_id: null, level: 10, quality: 5, enabled });
+  it("makes one skill per enabled group, main group current", () => {
+    const out = gemsFromPob(
+      [
+        { enabled: true, gems: [g("Shroud")] },
+        { enabled: false, gems: [g("Viper Strike")] },
+        { enabled: true, gems: [g("Viper Strike"), g("Deadly Poison II"), g("Shroud", false)] },
+        { enabled: true, gems: [g("Deadly Poison II")] },
+      ],
+      3,
+      (x) => db[x.name],
+    );
+    expect(out.skills.map((s) => s.main.name)).toEqual(["Shroud", "Viper Strike"]);
+    expect(out.skills[1].supports).toEqual([{ name: "Deadly Poison II", level: 10, quality: 5 }]);
+    expect(out.current).toBe(1);
   });
 });

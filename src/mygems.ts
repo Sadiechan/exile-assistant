@@ -107,3 +107,37 @@ export function loadMyGems(): MyGems {
     return { skills: [], current: 0 };
   }
 }
+
+/** A PoB gem, as the Rust import returns it. */
+interface PobGemLike {
+  name: string;
+  gem_id: string | null;
+  skill_id: string | null;
+  level: number;
+  quality: number;
+  enabled: boolean;
+}
+
+/**
+ * Your gems from a PoB build's skill groups: each enabled group with a skill
+ * gem becomes a skill with its supports. `main` (1-based, PoB's main group) is current.
+ */
+export function gemsFromPob(
+  groups: { enabled: boolean; gems: PobGemLike[] }[],
+  main: number | null,
+  find: (g: PobGemLike) => GemInfo | undefined,
+): MyGems {
+  const skills: MySkill[] = [];
+  let current = 0;
+  groups.forEach((grp, i) => {
+    if (!grp.enabled) return;
+    const gems = grp.gems.filter((g) => g.enabled);
+    const isSupport = (g: PobGemLike) => find(g)?.support ?? /support/i.test(g.name);
+    const skill = gems.find((g) => !isSupport(g));
+    if (!skill) return;
+    const mine = (g: PobGemLike): MyGem => ({ name: find(g)?.name ?? g.name, level: g.level, quality: g.quality });
+    if (main === i + 1) current = skills.length;
+    skills.push({ main: mine(skill), supports: gems.filter((g) => g !== skill && isSupport(g)).map(mine) });
+  });
+  return { skills, current };
+}

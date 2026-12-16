@@ -65,6 +65,38 @@ function setSkip(id: number, on: boolean) {
   for (const f of treeListeners) f();
 }
 
+/** Your real tree, imported from your PoB: PoB and your stats use it instead of the plan's. */
+const MY_TREE_KEY = "exile-assistant.my-tree";
+export interface MyTree {
+  level: number;
+  nodes: number[];
+}
+let myTree: MyTree | null = loadMyTree();
+
+function loadMyTree(): MyTree | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(MY_TREE_KEY) ?? "null");
+    return v && Array.isArray(v.nodes) ? (v as MyTree) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The tree you really have (null: follow the plan). Skips of the old plan go with it. */
+export function setMyTree(t: MyTree | null) {
+  myTree = t;
+  if (t) localStorage.setItem(MY_TREE_KEY, JSON.stringify(t));
+  else localStorage.removeItem(MY_TREE_KEY);
+  skipIds = new Set();
+  localStorage.removeItem(SKIPS_KEY);
+  renderTree(lastLevel);
+  for (const f of treeListeners) f();
+}
+
+export function getMyTree(): MyTree | null {
+  return myTree;
+}
+
 const treeListeners: (() => void)[] = [];
 /** Called when you skip a point, so PoB can recalculate. */
 export function onTreeChange(f: () => void) {
@@ -255,6 +287,7 @@ let lastLevel = 1;
 
 /** Stat lines of the main-tree points you should have at this level. */
 export function allocatedStats(level: number): string[] {
+  if (myTree) return myTree.nodes.flatMap((id) => tree.nodes[id]?.st ?? []);
   if (!order.length) return [];
   return progressAt(active(), level, 5, refundAt).allocated.flatMap((p) => p.node.st ?? []);
 }
@@ -344,6 +377,7 @@ function ascLine(level: number): (string | HTMLElement)[] {
 
 /** Node ids you should have allocated at this level (main tree and Ascendancy), for PoB. */
 export function allocatedIds(level: number): number[] {
+  if (myTree) return myTree.nodes;
   if (!order.length) return [];
   const main = progressAt(active(), level, 5, refundAt).allocated.map((p) => p.id);
   const ascStart = [...targetIds].find((id) => tree.nodes[id]?.k === "ascStart");
